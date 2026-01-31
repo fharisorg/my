@@ -6,93 +6,176 @@ import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { ArrowRight, Plus, Trash2, Edit2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function Admin() {
   const [showForm, setShowForm] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [formData, setFormData] = useState({
+    isbn: '',
     title: '',
-    author: '',
-    description: '',
+    author_id: '',
+    author_name: '',
+    publisher_id: '',
+    publisher_name: '',
+    category: '',
+    summary: '',
     cover_image: '',
-    category: 'روايات وقصص',
-    rating: 0,
+    publication_year: '',
+    pages: '',
+    rating: '',
     is_featured: false,
-    audio_available: false
+    audio_available: false,
+    tags: '',
   });
 
   const queryClient = useQueryClient();
 
   const { data: books = [], isLoading } = useQuery({
     queryKey: ['books'],
-    queryFn: () => base44.entities.Book.list('-created_date'),
+    queryFn: () => base44.entities.Book.list('-created_date', 200),
   });
 
-  const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Book.create(data),
+  const { data: authors = [] } = useQuery({
+    queryKey: ['authors'],
+    queryFn: () => base44.entities.Author.list(),
+  });
+
+  const { data: publishers = [] } = useQuery({
+    queryKey: ['publishers'],
+    queryFn: () => base44.entities.Publisher.list(),
+  });
+
+  const createBookMutation = useMutation({
+    mutationFn: (bookData) => base44.entities.Book.create(bookData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
       resetForm();
+      toast.success('تم إضافة الكتاب بنجاح');
     },
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Book.update(id, data),
+  const updateBookMutation = useMutation({
+    mutationFn: ({ id, bookData }) => base44.entities.Book.update(id, bookData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
       resetForm();
+      toast.success('تم تحديث الكتاب بنجاح');
     },
   });
 
-  const deleteMutation = useMutation({
+  const deleteBookMutation = useMutation({
     mutationFn: (id) => base44.entities.Book.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
+      toast.success('تم حذف الكتاب بنجاح');
     },
   });
 
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      author: '',
-      description: '',
-      cover_image: '',
-      category: 'روايات وقصص',
-      rating: 0,
-      is_featured: false,
-      audio_available: false
-    });
-    setEditingBook(null);
-    setShowForm(false);
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploadingCover(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setFormData({ ...formData, cover_image: file_url });
+      toast.success('تم رفع الصورة بنجاح');
+    } catch (error) {
+      toast.error('فشل رفع الصورة');
+    } finally {
+      setUploadingCover(false);
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    
+    const selectedAuthor = authors.find(a => a.id === formData.author_id);
+    const selectedPublisher = publishers.find(p => p.id === formData.publisher_id);
+    
+    const bookData = {
+      isbn: formData.isbn || undefined,
+      title: formData.title,
+      author_id: formData.author_id || undefined,
+      author_name: selectedAuthor?.name || formData.author_name || undefined,
+      publisher_id: formData.publisher_id || undefined,
+      publisher_name: selectedPublisher?.name || formData.publisher_name || undefined,
+      category: formData.category || undefined,
+      summary: formData.summary || undefined,
+      cover_image: formData.cover_image || undefined,
+      publication_year: formData.publication_year ? parseInt(formData.publication_year) : undefined,
+      pages: formData.pages ? parseInt(formData.pages) : undefined,
+      rating: formData.rating ? parseFloat(formData.rating) : undefined,
+      is_featured: formData.is_featured,
+      audio_available: formData.audio_available,
+      tags: formData.tags ? formData.tags.split(',').map(t => t.trim()) : undefined,
+    };
+
     if (editingBook) {
-      updateMutation.mutate({ id: editingBook.id, data: formData });
+      updateBookMutation.mutate({ id: editingBook.id, bookData });
     } else {
-      createMutation.mutate(formData);
+      createBookMutation.mutate(bookData);
     }
   };
 
   const handleEdit = (book) => {
     setEditingBook(book);
     setFormData({
-      title: book.title,
-      author: book.author,
-      description: book.description || '',
+      isbn: book.isbn || '',
+      title: book.title || '',
+      author_id: book.author_id || '',
+      author_name: book.author_name || '',
+      publisher_id: book.publisher_id || '',
+      publisher_name: book.publisher_name || '',
+      category: book.category || '',
+      summary: book.summary || '',
       cover_image: book.cover_image || '',
-      category: book.category,
-      rating: book.rating || 0,
+      publication_year: book.publication_year || '',
+      pages: book.pages || '',
+      rating: book.rating || '',
       is_featured: book.is_featured || false,
-      audio_available: book.audio_available || false
+      audio_available: book.audio_available || false,
+      tags: book.tags ? book.tags.join(', ') : '',
     });
     setShowForm(true);
+  };
+
+  const handleDelete = (id) => {
+    if (confirm('هل أنت متأكد من حذف هذا الكتاب؟')) {
+      deleteBookMutation.mutate(id);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      isbn: '',
+      title: '',
+      author_id: '',
+      author_name: '',
+      publisher_id: '',
+      publisher_name: '',
+      category: '',
+      summary: '',
+      cover_image: '',
+      publication_year: '',
+      pages: '',
+      rating: '',
+      is_featured: false,
+      audio_available: false,
+      tags: '',
+    });
+    setEditingBook(null);
+    setShowForm(false);
   };
 
   const categories = [
@@ -107,23 +190,30 @@ export default function Admin() {
     'السيرة الذاتية والمذكرات'
   ];
 
+  const filteredBooks = books.filter(book => {
+    const matchesSearch = book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (book.author_name && book.author_name.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = filterCategory === 'all' || book.category === filterCategory;
+    return matchesSearch && matchesCategory;
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
       {/* Header */}
-      <header className="bg-white border-b shadow-sm">
+      <header className="bg-white border-b shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <Link to={createPageUrl('Home')}>
-              <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer">
-                أبجد
-              </div>
-            </Link>
-            <Link to={createPageUrl('Home')}>
-              <Button variant="ghost">
-                <ArrowRight className="w-4 h-4 ml-2" />
-                العودة
-              </Button>
-            </Link>
+            <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+              أبجد - لوحة التحكم
+            </div>
+            <div className="flex gap-2">
+              <Link to={createPageUrl('Home')}>
+                <Button variant="ghost">الصفحة الرئيسية</Button>
+              </Link>
+              <Link to={createPageUrl('Books')}>
+                <Button variant="ghost">الكتب</Button>
+              </Link>
+            </div>
           </div>
         </div>
       </header>
@@ -132,7 +222,7 @@ export default function Admin() {
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-gray-900">إدارة الكتب</h1>
           <Button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => setShowForm(true)}
             className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
           >
             <Plus className="w-5 h-5 ml-2" />
@@ -140,64 +230,191 @@ export default function Admin() {
           </Button>
         </div>
 
-        {/* Form */}
-        {showForm && (
-          <Card className="mb-8 shadow-lg">
-            <CardHeader>
-              <CardTitle>{editingBook ? 'تعديل الكتاب' : 'إضافة كتاب جديد'}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Search and Filters */}
+        <Card className="mb-6">
+          <CardContent className="p-4">
+            <div className="flex gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input
+                  placeholder="ابحث عن كتاب أو مؤلف..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pr-10"
+                />
+              </div>
+              <Select value={filterCategory} onValueChange={setFilterCategory}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="التصنيف" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">جميع التصنيفات</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Books List */}
+        <Card>
+          <CardContent className="p-6">
+            {isLoading ? (
+              <div className="text-center py-12">جاري التحميل...</div>
+            ) : filteredBooks.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-gray-500">لا توجد نتائج</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredBooks.map((book) => (
+                  <div key={book.id} className="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                    {book.cover_image ? (
+                      <img src={book.cover_image} alt={book.title} className="w-16 h-24 object-cover rounded shadow" />
+                    ) : (
+                      <div className="w-16 h-24 bg-gray-200 rounded flex items-center justify-center">
+                        <span className="text-2xl">📖</span>
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-lg">{book.title}</h3>
+                      <p className="text-gray-600 text-sm">{book.author_name}</p>
+                      <div className="flex gap-2 mt-1">
+                        {book.category && (
+                          <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">
+                            {book.category}
+                          </span>
+                        )}
+                        {book.is_featured && (
+                          <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
+                            ⭐ مميز
+                          </span>
+                        )}
+                        {book.audio_available && (
+                          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                            🎧 صوتي
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handleEdit(book)}>
+                        <Pencil className="w-4 h-4 ml-1" />
+                        تعديل
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => handleDelete(book.id)} className="text-red-600 hover:text-red-700">
+                        <Trash2 className="w-4 h-4 ml-1" />
+                        حذف
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Form Dialog */}
+        <Dialog open={showForm} onOpenChange={(open) => !open && resetForm()}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">{editingBook ? 'تعديل الكتاب' : 'إضافة كتاب جديد'}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Basic Info */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">المعلومات الأساسية</h3>
+                
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="title">عنوان الكتاب *</Label>
+                    <Label>العنوان *</Label>
                     <Input
-                      id="title"
+                      required
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      required
-                      className="text-right"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="author">اسم المؤلف *</Label>
+                    <Label>ISBN</Label>
                     <Input
-                      id="author"
-                      value={formData.author}
-                      onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                      required
-                      className="text-right"
+                      value={formData.isbn}
+                      onChange={(e) => setFormData({ ...formData, isbn: e.target.value })}
+                      className="mt-1"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="description">وصف الكتاب</Label>
+                  <Label>الملخص</Label>
                   <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={4}
-                    className="text-right"
+                    value={formData.summary}
+                    onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
+                    className="mt-1"
                   />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Author & Publisher */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">المؤلف والناشر</h3>
+                
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="cover_image">رابط صورة الغلاف</Label>
+                    <Label>المؤلف</Label>
+                    <Select value={formData.author_id} onValueChange={(value) => setFormData({ ...formData, author_id: value })}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="اختر المؤلف" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {authors.map((author) => (
+                          <SelectItem key={author.id} value={author.id}>{author.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Input
-                      id="cover_image"
-                      value={formData.cover_image}
-                      onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
-                      placeholder="https://..."
-                      className="text-right"
+                      placeholder="أو أدخل اسم المؤلف يدوياً"
+                      value={formData.author_name}
+                      onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
+                      className="mt-2"
                     />
                   </div>
+
                   <div>
-                    <Label htmlFor="category">التصنيف *</Label>
+                    <Label>الناشر</Label>
+                    <Select value={formData.publisher_id} onValueChange={(value) => setFormData({ ...formData, publisher_id: value })}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="اختر الناشر" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {publishers.map((publisher) => (
+                          <SelectItem key={publisher.id} value={publisher.id}>{publisher.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      placeholder="أو أدخل اسم الناشر يدوياً"
+                      value={formData.publisher_name}
+                      onChange={(e) => setFormData({ ...formData, publisher_name: e.target.value })}
+                      className="mt-2"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Details */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">تفاصيل الكتاب</h3>
+                
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label>التصنيف</Label>
                     <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-                      <SelectTrigger>
-                        <SelectValue />
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="اختر التصنيف" />
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((cat) => (
@@ -206,115 +423,120 @@ export default function Admin() {
                       </SelectContent>
                     </Select>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <Label htmlFor="rating">التقييم (0-5)</Label>
+                    <Label>سنة النشر</Label>
                     <Input
-                      id="rating"
                       type="number"
-                      min="0"
-                      max="5"
-                      step="0.1"
-                      value={formData.rating}
-                      onChange={(e) => setFormData({ ...formData, rating: parseFloat(e.target.value) || 0 })}
-                      className="text-right"
+                      value={formData.publication_year}
+                      onChange={(e) => setFormData({ ...formData, publication_year: e.target.value })}
+                      className="mt-1"
                     />
                   </div>
-                  <div className="flex items-center gap-2 pt-8">
+
+                  <div>
+                    <Label>عدد الصفحات</Label>
+                    <Input
+                      type="number"
+                      value={formData.pages}
+                      onChange={(e) => setFormData({ ...formData, pages: e.target.value })}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>التقييم (0-5)</Label>
+                    <Input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="5"
+                      value={formData.rating}
+                      onChange={(e) => setFormData({ ...formData, rating: e.target.value })}
+                      className="mt-1"
+                    />
+                  </div>
+
+                  <div>
+                    <Label>الوسوم (مفصولة بفاصلة)</Label>
+                    <Input
+                      placeholder="مثال: رواية, أدب, خيال"
+                      value={formData.tags}
+                      onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                      className="mt-1"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Cover Image */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">صورة الغلاف</h3>
+                
+                <div className="flex gap-4 items-start">
+                  {formData.cover_image && (
+                    <img src={formData.cover_image} alt="غلاف الكتاب" className="w-32 h-48 object-cover rounded shadow" />
+                  )}
+                  <div className="flex-1 space-y-2">
+                    <div>
+                      <Label>رفع صورة الغلاف</Label>
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCoverUpload}
+                        disabled={uploadingCover}
+                        className="mt-1"
+                      />
+                      {uploadingCover && <p className="text-sm text-gray-500 mt-1">جاري الرفع...</p>}
+                    </div>
+                    <div>
+                      <Label>أو أدخل رابط الصورة</Label>
+                      <Input
+                        value={formData.cover_image}
+                        onChange={(e) => setFormData({ ...formData, cover_image: e.target.value })}
+                        placeholder="https://..."
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Options */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">خيارات إضافية</h3>
+                
+                <div className="flex gap-6">
+                  <div className="flex items-center gap-2">
                     <Switch
                       checked={formData.is_featured}
                       onCheckedChange={(checked) => setFormData({ ...formData, is_featured: checked })}
                     />
-                    <Label>كتاب مميز</Label>
+                    <Label>كتاب مميز ⭐</Label>
                   </div>
-                  <div className="flex items-center gap-2 pt-8">
+                  <div className="flex items-center gap-2">
                     <Switch
                       checked={formData.audio_available}
                       onCheckedChange={(checked) => setFormData({ ...formData, audio_available: checked })}
                     />
-                    <Label>متوفر صوتي</Label>
+                    <Label>متوفر كصوتي 🎧</Label>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex gap-3 justify-end">
-                  <Button type="button" variant="outline" onClick={resetForm}>
-                    إلغاء
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
-                  >
-                    {editingBook ? 'تحديث' : 'إضافة'}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Books List */}
-        <div className="grid gap-4">
-          {isLoading ? (
-            <p className="text-center text-gray-500">جاري التحميل...</p>
-          ) : books.length === 0 ? (
-            <p className="text-center text-gray-500">لا توجد كتب بعد</p>
-          ) : (
-            books.map((book) => (
-              <Card key={book.id} className="hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex gap-4">
-                    <div className="flex-shrink-0">
-                      {book.cover_image ? (
-                        <img src={book.cover_image} alt={book.title} className="w-20 h-28 object-cover rounded" />
-                      ) : (
-                        <div className="w-20 h-28 bg-gradient-to-br from-orange-200 to-amber-200 rounded flex items-center justify-center">
-                          <span className="text-2xl">📚</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-gray-900 mb-1">{book.title}</h3>
-                      <p className="text-gray-600 mb-2">{book.author}</p>
-                      <div className="flex flex-wrap gap-2 mb-2">
-                        <span className="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded">
-                          {book.category}
-                        </span>
-                        {book.is_featured && (
-                          <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                            مميز
-                          </span>
-                        )}
-                        {book.audio_available && (
-                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                            صوتي
-                          </span>
-                        )}
-                      </div>
-                      {book.rating > 0 && (
-                        <p className="text-sm text-gray-600">★ {book.rating}</p>
-                      )}
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="icon" onClick={() => handleEdit(book)}>
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => deleteMutation.mutate(book.id)}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-        </div>
+              <div className="flex gap-3 justify-end pt-4 border-t">
+                <Button type="button" variant="outline" onClick={resetForm}>
+                  إلغاء
+                </Button>
+                <Button type="submit" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
+                  {editingBook ? 'تحديث الكتاب' : 'إضافة الكتاب'}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
