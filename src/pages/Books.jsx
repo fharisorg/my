@@ -6,66 +6,89 @@ import { createPageUrl } from '@/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, ArrowRight, SlidersHorizontal, Headphones } from 'lucide-react';
-import AdvancedFilters from '@/components/books/AdvancedFilters';
+import AdvancedSearch from '@/components/books/AdvancedSearch';
 
 export default function Books() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const [advancedFilters, setAdvancedFilters] = useState({
+  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
+  const [searchFilters, setSearchFilters] = useState({
+    title: '',
+    author: '',
+    publisher: '',
+    tags: '',
+    category: 'all',
+    year: 'all',
     minRating: 'all',
     audioOnly: false,
-    publicationYear: 'all',
     featuredOnly: false
   });
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const categoryFromUrl = urlParams.get('category');
-
-  useEffect(() => {
-    if (categoryFromUrl) {
-      setSelectedCategory(categoryFromUrl);
-    }
-  }, [categoryFromUrl]);
-
   const { data: books = [], isLoading } = useQuery({
     queryKey: ['books'],
-    queryFn: () => base44.entities.Book.list('-created_date', 100),
+    queryFn: () => base44.entities.Book.list('-created_date', 200),
   });
 
-  const categories = [
-    'روايات وقصص',
-    'كتب الأدب',
-    'كتب تاريخية',
-    'كتب دينية',
-    'كتب سياسية',
-    'كتب علمية',
-    'مال وأعمال',
-    'علم النفس وتطوير الذات',
-    'السيرة الذاتية والمذكرات'
-  ];
+  const currentYear = new Date().getFullYear();
+
+  const clearFilters = () => {
+    setSearchFilters({
+      title: '',
+      author: '',
+      publisher: '',
+      tags: '',
+      category: 'all',
+      year: 'all',
+      minRating: 'all',
+      audioOnly: false,
+      featuredOnly: false
+    });
+  };
 
   const filteredBooks = books.filter(book => {
-    const matchesSearch = book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      book.author.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory;
+    // Search filters
+    const matchesTitle = !searchFilters.title || 
+      book.title.toLowerCase().includes(searchFilters.title.toLowerCase());
     
-    // Advanced filters
-    const matchesRating = advancedFilters.minRating === 'all' || 
-      (book.rating && book.rating >= parseFloat(advancedFilters.minRating));
+    const matchesAuthor = !searchFilters.author || 
+      (book.author_name && book.author_name.toLowerCase().includes(searchFilters.author.toLowerCase()));
     
-    const matchesAudio = !advancedFilters.audioOnly || book.audio_available;
+    const matchesPublisher = !searchFilters.publisher || 
+      (book.publisher_name && book.publisher_name.toLowerCase().includes(searchFilters.publisher.toLowerCase()));
     
-    const matchesYear = advancedFilters.publicationYear === 'all' ||
-      (advancedFilters.publicationYear === 'recent' && book.publication_year >= new Date().getFullYear() - 5) ||
-      (advancedFilters.publicationYear === 'classic' && book.publication_year < 2000) ||
-      (book.publication_year && book.publication_year.toString() === advancedFilters.publicationYear);
+    const matchesTags = !searchFilters.tags || 
+      (book.tags && book.tags.some(tag => tag.toLowerCase().includes(searchFilters.tags.toLowerCase())));
     
-    const matchesFeatured = !advancedFilters.featuredOnly || book.is_featured;
+    // Category filter
+    const matchesCategory = searchFilters.category === 'all' || book.category === searchFilters.category;
     
-    return matchesSearch && matchesCategory && matchesRating && matchesAudio && matchesYear && matchesFeatured;
+    // Year filter
+    let matchesYear = true;
+    if (searchFilters.year !== 'all' && book.publication_year) {
+      if (searchFilters.year === 'recent') {
+        matchesYear = book.publication_year >= currentYear - 5;
+      } else if (searchFilters.year === '2020s') {
+        matchesYear = book.publication_year >= 2020 && book.publication_year < 2030;
+      } else if (searchFilters.year === '2010s') {
+        matchesYear = book.publication_year >= 2010 && book.publication_year < 2020;
+      } else if (searchFilters.year === '2000s') {
+        matchesYear = book.publication_year >= 2000 && book.publication_year < 2010;
+      } else if (searchFilters.year === 'classic') {
+        matchesYear = book.publication_year < 2000;
+      }
+    }
+    
+    // Rating filter
+    const matchesRating = searchFilters.minRating === 'all' || 
+      (book.rating && book.rating >= parseFloat(searchFilters.minRating));
+    
+    // Audio filter
+    const matchesAudio = !searchFilters.audioOnly || book.audio_available;
+    
+    // Featured filter
+    const matchesFeatured = !searchFilters.featuredOnly || book.is_featured;
+    
+    return matchesTitle && matchesAuthor && matchesPublisher && matchesTags && 
+           matchesCategory && matchesYear && matchesRating && matchesAudio && matchesFeatured;
   });
 
   return (
@@ -79,68 +102,38 @@ export default function Books() {
                 أبجد
               </div>
             </Link>
-            <div className="flex-1 max-w-2xl">
-              <div className="relative">
-                <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="ابحث عن كتاب أو مؤلف..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pr-10 text-right"
-                />
-              </div>
+            <div className="flex items-center gap-3">
+              <span className="text-gray-600 font-semibold">البحث في الكتب</span>
+              <Link to={createPageUrl('Home')}>
+                <Button variant="ghost">
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                  العودة
+                </Button>
+              </Link>
             </div>
-            <Link to={createPageUrl('Home')}>
-              <Button variant="ghost">
-                <ArrowRight className="w-4 h-4 ml-2" />
-                العودة
-              </Button>
-            </Link>
           </div>
         </div>
       </header>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Sidebar Filters */}
+          {/* Sidebar - Advanced Search */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 space-y-6">
-              {/* Category Filter */}
-              <Card className="bg-white shadow-lg">
-                <CardContent className="p-6">
-                  <h3 className="text-lg font-bold text-gray-900 mb-4">التصنيفات</h3>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="اختر التصنيف" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">جميع التصنيفات</SelectItem>
-                      {categories.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </CardContent>
-              </Card>
-
-              {/* Advanced Filters Toggle */}
+            <div className="sticky top-24 space-y-4">
               <Button
-                variant="outline"
-                className="w-full justify-start gap-2"
-                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                variant={showAdvancedSearch ? "default" : "outline"}
+                className={`w-full justify-start gap-2 ${showAdvancedSearch ? 'bg-gradient-to-l from-orange-600 to-amber-600' : ''}`}
+                onClick={() => setShowAdvancedSearch(!showAdvancedSearch)}
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                {showAdvancedFilters ? 'إخفاء الفلاتر المتقدمة' : 'إظهار الفلاتر المتقدمة'}
+                {showAdvancedSearch ? 'إخفاء البحث المتقدم' : 'البحث المتقدم'}
               </Button>
 
-              {/* Advanced Filters */}
-              {showAdvancedFilters && (
-                <AdvancedFilters 
-                  filters={advancedFilters} 
-                  onFiltersChange={setAdvancedFilters} 
+              {showAdvancedSearch && (
+                <AdvancedSearch 
+                  filters={searchFilters} 
+                  onFiltersChange={setSearchFilters}
+                  onClear={clearFilters}
                 />
               )}
             </div>
@@ -148,11 +141,64 @@ export default function Books() {
 
           {/* Books Grid */}
           <div className="lg:col-span-3">
-            {/* Results Count */}
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {filteredBooks.length} كتاب
-              </h2>
+            {/* Results Count and Active Filters */}
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  {filteredBooks.length} كتاب
+                </h2>
+                {(searchFilters.title || searchFilters.author || searchFilters.publisher || 
+                  searchFilters.tags || searchFilters.category !== 'all' || searchFilters.year !== 'all' || 
+                  searchFilters.minRating !== 'all' || searchFilters.audioOnly || searchFilters.featuredOnly) && (
+                  <Button variant="ghost" size="sm" onClick={clearFilters}>
+                    مسح جميع الفلاتر
+                  </Button>
+                )}
+              </div>
+
+              {/* Active Filters Display */}
+              <div className="flex flex-wrap gap-2">
+                {searchFilters.title && (
+                  <span className="text-xs bg-orange-100 text-orange-700 px-3 py-1 rounded-full">
+                    العنوان: {searchFilters.title}
+                  </span>
+                )}
+                {searchFilters.author && (
+                  <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+                    المؤلف: {searchFilters.author}
+                  </span>
+                )}
+                {searchFilters.publisher && (
+                  <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full">
+                    الناشر: {searchFilters.publisher}
+                  </span>
+                )}
+                {searchFilters.tags && (
+                  <span className="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full">
+                    الوسوم: {searchFilters.tags}
+                  </span>
+                )}
+                {searchFilters.category !== 'all' && (
+                  <span className="text-xs bg-amber-100 text-amber-700 px-3 py-1 rounded-full">
+                    {searchFilters.category}
+                  </span>
+                )}
+                {searchFilters.minRating !== 'all' && (
+                  <span className="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full">
+                    {searchFilters.minRating}★ وأعلى
+                  </span>
+                )}
+                {searchFilters.audioOnly && (
+                  <span className="text-xs bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+                    🎧 صوتي
+                  </span>
+                )}
+                {searchFilters.featuredOnly && (
+                  <span className="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full">
+                    ⭐ مميز
+                  </span>
+                )}
+              </div>
             </div>
 
             {isLoading ? (
