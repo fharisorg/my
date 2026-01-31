@@ -29,6 +29,7 @@ export default function Admin() {
     publisher_name: '',
     category: '',
     summary: '',
+    description: '',
     cover_image: '',
     publication_year: '',
     pages: '',
@@ -112,6 +113,7 @@ export default function Admin() {
       publisher_name: selectedPublisher?.name || formData.publisher_name || undefined,
       category: formData.category || undefined,
       summary: formData.summary || undefined,
+      description: formData.description || undefined,
       cover_image: formData.cover_image || undefined,
       publication_year: formData.publication_year ? parseInt(formData.publication_year) : undefined,
       pages: formData.pages ? parseInt(formData.pages) : undefined,
@@ -139,6 +141,7 @@ export default function Admin() {
       publisher_name: book.publisher_name || '',
       category: book.category || '',
       summary: book.summary || '',
+      description: book.description || '',
       cover_image: book.cover_image || '',
       publication_year: book.publication_year || '',
       pages: book.pages || '',
@@ -166,6 +169,7 @@ export default function Admin() {
       publisher_name: '',
       category: '',
       summary: '',
+      description: '',
       cover_image: '',
       publication_year: '',
       pages: '',
@@ -350,10 +354,22 @@ export default function Admin() {
                 <div>
                   <Label>الملخص</Label>
                   <Textarea
-                    rows={4}
+                    rows={3}
                     value={formData.summary}
                     onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
                     className="mt-1"
+                    placeholder="ملخص مختصر عن الكتاب..."
+                  />
+                </div>
+
+                <div>
+                  <Label>الوصف التفصيلي</Label>
+                  <Textarea
+                    rows={5}
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="mt-1"
+                    placeholder="وصف مفصل للكتاب ومحتواه..."
                   />
                 </div>
               </div>
