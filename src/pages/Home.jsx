@@ -61,9 +61,12 @@ export default function Home() {
               <Link to={createPageUrl('Books')}>
                 <Button variant="ghost">الكتب</Button>
               </Link>
+              <Link to={createPageUrl('MyLists')}>
+                <Button variant="ghost">قوائمي</Button>
+              </Link>
               <Link to={createPageUrl('Admin')}>
                 <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
-                  اشترك الآن
+                  إدارة
                 </Button>
               </Link>
             </div>

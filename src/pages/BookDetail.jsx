@@ -1,22 +1,61 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, Headphones, Star } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ArrowRight, Headphones, Star, BookmarkPlus } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function BookDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const bookId = urlParams.get('id');
+  const [showAddToList, setShowAddToList] = useState(false);
+  const [selectedListId, setSelectedListId] = useState('');
+
+  const queryClient = useQueryClient();
+
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: () => base44.auth.me(),
+  });
 
   const { data: books = [] } = useQuery({
     queryKey: ['books'],
     queryFn: () => base44.entities.Book.list(),
   });
 
+  const { data: myLists = [] } = useQuery({
+    queryKey: ['myLists', user?.email],
+    queryFn: () => base44.entities.BookList.filter({ owner_email: user?.email }),
+    enabled: !!user,
+  });
+
+  const addToListMutation = useMutation({
+    mutationFn: (data) => base44.entities.BookListItem.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['listItems'] });
+      setShowAddToList(false);
+      setSelectedListId('');
+      toast.success('تمت إضافة الكتاب للقائمة');
+    },
+  });
+
   const book = books.find(b => b.id === bookId);
+
+  const handleAddToList = () => {
+    if (!selectedListId) {
+      toast.error('الرجاء اختيار قائمة');
+      return;
+    }
+    addToListMutation.mutate({
+      list_id: selectedListId,
+      book_id: bookId,
+    });
+  };
 
   if (!book) {
     return (
@@ -114,7 +153,7 @@ export default function BookDetail() {
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-3">
+                <div className="flex gap-3 flex-wrap">
                   <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-lg px-8 py-6">
                     اقرأ الآن
                   </Button>
@@ -124,6 +163,52 @@ export default function BookDetail() {
                       استمع
                     </Button>
                   )}
+                  <Dialog open={showAddToList} onOpenChange={setShowAddToList}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="text-lg px-8 py-6">
+                        <BookmarkPlus className="w-5 h-5 ml-2" />
+                        أضف لقائمة
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent dir="rtl">
+                      <DialogHeader>
+                        <DialogTitle>إضافة لقائمة</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        {myLists.length === 0 ? (
+                          <div className="text-center py-4">
+                            <p className="text-gray-600 mb-4">ليس لديك قوائم بعد</p>
+                            <Link to={createPageUrl('MyLists')}>
+                              <Button>إنشاء قائمة جديدة</Button>
+                            </Link>
+                          </div>
+                        ) : (
+                          <>
+                            <Select value={selectedListId} onValueChange={setSelectedListId}>
+                              <SelectTrigger>
+                                <SelectValue placeholder="اختر قائمة" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {myLists.map((list) => (
+                                  <SelectItem key={list.id} value={list.id}>
+                                    {list.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <div className="flex gap-3 justify-end">
+                              <Button variant="outline" onClick={() => setShowAddToList(false)}>
+                                إلغاء
+                              </Button>
+                              <Button onClick={handleAddToList} className="bg-gradient-to-l from-orange-600 to-amber-600">
+                                إضافة
+                              </Button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
             </div>

@@ -51,6 +51,8 @@ import Home from './pages/Home';
 import Books from './pages/Books';
 import BookDetail from './pages/BookDetail';
 import Admin from './pages/Admin';
+import MyLists from './pages/MyLists';
+import ListDetail from './pages/ListDetail';
 
 
 export const PAGES = {
@@ -58,6 +60,8 @@ export const PAGES = {
     "Books": Books,
     "BookDetail": BookDetail,
     "Admin": Admin,
+    "MyLists": MyLists,
+    "ListDetail": ListDetail,
 }
 
 export const pagesConfig = {
