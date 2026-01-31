@@ -64,6 +64,12 @@ export default function Home() {
               <Link to={createPageUrl('MyLists')}>
                 <Button variant="ghost">قوائمي</Button>
               </Link>
+              <Link to={createPageUrl('PublicLists')}>
+                <Button variant="ghost">القوائم العامة</Button>
+              </Link>
+              <Link to={createPageUrl('FollowedLists')}>
+                <Button variant="ghost">متابعاتي</Button>
+              </Link>
               <Link to={createPageUrl('Admin')}>
                 <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
                   إدارة
