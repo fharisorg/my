@@ -33,6 +33,11 @@ export default function BookDetail() {
     queryFn: () => base44.entities.Author.list(),
   });
 
+  const { data: publishers = [] } = useQuery({
+    queryKey: ['publishers'],
+    queryFn: () => base44.entities.Publisher.list(),
+  });
+
   const { data: myLists = [] } = useQuery({
     queryKey: ['myLists', user?.email],
     queryFn: () => base44.entities.BookList.filter({ owner_email: user?.email }),
@@ -51,6 +56,7 @@ export default function BookDetail() {
 
   const book = books.find(b => b.id === bookId);
   const author = book?.author_id ? authors.find(a => a.id === book.author_id) : null;
+  const publisher = book?.publisher_id ? publishers.find(p => p.id === book.publisher_id) : null;
 
   const handleAddToList = () => {
     if (!selectedListId) {
@@ -155,6 +161,22 @@ export default function BookDetail() {
                     {book.category}
                   </span>
                 </div>
+
+                {/* Publisher */}
+                {(book.publisher_id || book.publisher_name) && (
+                  <div className="mb-6">
+                    <h3 className="text-sm text-gray-500 mb-1">الناشر</h3>
+                    {book.publisher_id && publisher ? (
+                      <Link to={createPageUrl(`PublisherDetail?id=${book.publisher_id}`)}>
+                        <p className="text-lg font-semibold text-gray-800 hover:text-orange-600 transition-colors cursor-pointer">
+                          {book.publisher_name || publisher.name}
+                        </p>
+                      </Link>
+                    ) : (
+                      <p className="text-lg font-semibold text-gray-800">{book.publisher_name}</p>
+                    )}
+                  </div>
+                )}
 
                 {/* Description */}
                 {book.description && (
