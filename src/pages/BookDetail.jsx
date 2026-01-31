@@ -28,6 +28,11 @@ export default function BookDetail() {
     queryFn: () => base44.entities.Book.list(),
   });
 
+  const { data: authors = [] } = useQuery({
+    queryKey: ['authors'],
+    queryFn: () => base44.entities.Author.list(),
+  });
+
   const { data: myLists = [] } = useQuery({
     queryKey: ['myLists', user?.email],
     queryFn: () => base44.entities.BookList.filter({ owner_email: user?.email }),
@@ -45,6 +50,7 @@ export default function BookDetail() {
   });
 
   const book = books.find(b => b.id === bookId);
+  const author = book?.author_id ? authors.find(a => a.id === book.author_id) : null;
 
   const handleAddToList = () => {
     if (!selectedListId) {
@@ -122,7 +128,15 @@ export default function BookDetail() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xl text-gray-600">{book.author}</p>
+                  {book.author_id && author ? (
+                    <Link to={createPageUrl(`AuthorDetail?id=${book.author_id}`)}>
+                      <p className="text-xl text-gray-600 hover:text-orange-600 transition-colors cursor-pointer">
+                        {book.author_name || author.name}
+                      </p>
+                    </Link>
+                  ) : (
+                    <p className="text-xl text-gray-600">{book.author_name || book.author}</p>
+                  )}
                 </div>
 
                 {/* Rating */}
