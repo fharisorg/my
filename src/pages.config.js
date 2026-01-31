@@ -47,28 +47,28 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Home from './pages/Home';
-import Books from './pages/Books';
-import BookDetail from './pages/BookDetail';
 import Admin from './pages/Admin';
-import MyLists from './pages/MyLists';
-import ListDetail from './pages/ListDetail';
-import FollowedLists from './pages/FollowedLists';
-import PublicLists from './pages/PublicLists';
 import AuthorDetail from './pages/AuthorDetail';
+import BookDetail from './pages/BookDetail';
+import Books from './pages/Books';
+import FollowedLists from './pages/FollowedLists';
+import Home from './pages/Home';
+import ListDetail from './pages/ListDetail';
+import MyLists from './pages/MyLists';
+import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
 
 
 export const PAGES = {
-    "Home": Home,
-    "Books": Books,
-    "BookDetail": BookDetail,
     "Admin": Admin,
-    "MyLists": MyLists,
-    "ListDetail": ListDetail,
-    "FollowedLists": FollowedLists,
-    "PublicLists": PublicLists,
     "AuthorDetail": AuthorDetail,
+    "BookDetail": BookDetail,
+    "Books": Books,
+    "FollowedLists": FollowedLists,
+    "Home": Home,
+    "ListDetail": ListDetail,
+    "MyLists": MyLists,
+    "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
 }
 

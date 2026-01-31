@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Admin() {
@@ -20,6 +20,12 @@ export default function Admin() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [importData, setImportData] = useState({
+    spreadsheetId: '',
+    sheetName: ''
+  });
+  const [importing, setImporting] = useState(false);
   const [formData, setFormData] = useState({
     isbn: '',
     title: '',
@@ -182,6 +188,26 @@ export default function Admin() {
     setShowForm(false);
   };
 
+  const handleImport = async () => {
+    if (!importData.spreadsheetId) {
+      toast.error('الرجاء إدخال معرف الجدول');
+      return;
+    }
+
+    setImporting(true);
+    try {
+      const response = await base44.functions.invoke('importBooksFromSheets', importData);
+      toast.success(response.message || 'تم الاستيراد بنجاح');
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      setShowImportDialog(false);
+      setImportData({ spreadsheetId: '', sheetName: '' });
+    } catch (error) {
+      toast.error('فشل الاستيراد: ' + error.message);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const categories = [
     'روايات وقصص',
     'كتب الأدب',
@@ -225,13 +251,23 @@ export default function Admin() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-gray-900">إدارة الكتب</h1>
-          <Button
-            onClick={() => setShowForm(true)}
-            className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
-          >
-            <Plus className="w-5 h-5 ml-2" />
-            إضافة كتاب جديد
-          </Button>
+          <div className="flex gap-3">
+            <Button
+              onClick={() => setShowImportDialog(true)}
+              variant="outline"
+              className="border-green-600 text-green-600 hover:bg-green-50"
+            >
+              <FileSpreadsheet className="w-5 h-5 ml-2" />
+              استيراد من Google Sheets
+            </Button>
+            <Button
+              onClick={() => setShowForm(true)}
+              className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
+            >
+              <Plus className="w-5 h-5 ml-2" />
+              إضافة كتاب جديد
+            </Button>
+          </div>
         </div>
 
         {/* Search and Filters */}
@@ -319,6 +355,70 @@ export default function Admin() {
             )}
           </CardContent>
         </Card>
+
+        {/* Import Dialog */}
+        <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+          <DialogContent className="max-w-xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">استيراد الكتب من Google Sheets</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p className="text-sm text-blue-800 mb-2">
+                  <strong>تنسيق الجدول المطلوب:</strong>
+                </p>
+                <p className="text-xs text-blue-700 leading-relaxed">
+                  يجب أن يحتوي الجدول على الأعمدة التالية بالترتيب:<br/>
+                  ISBN | العنوان | المؤلف | الناشر | التصنيف | الملخص | الوصف | رابط الغلاف | سنة النشر | عدد الصفحات | التقييم | الوسوم | مميز | صوتي
+                </p>
+              </div>
+
+              <div>
+                <Label>معرف جدول Google Sheets *</Label>
+                <Input
+                  value={importData.spreadsheetId}
+                  onChange={(e) => setImportData({ ...importData, spreadsheetId: e.target.value })}
+                  placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+                  className="mt-1"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  المعرف الموجود في رابط الجدول بعد /d/
+                </p>
+              </div>
+
+              <div>
+                <Label>اسم الورقة (اختياري)</Label>
+                <Input
+                  value={importData.sheetName}
+                  onChange={(e) => setImportData({ ...importData, sheetName: e.target.value })}
+                  placeholder="Sheet1"
+                  className="mt-1"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  اتركه فارغاً لاستخدام الورقة الأولى
+                </p>
+              </div>
+
+              <div className="flex gap-3 justify-end pt-4 border-t">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowImportDialog(false)}
+                  disabled={importing}
+                >
+                  إلغاء
+                </Button>
+                <Button 
+                  onClick={handleImport}
+                  className="bg-green-600 hover:bg-green-700"
+                  disabled={importing}
+                >
+                  {importing ? 'جاري الاستيراد...' : 'استيراد الكتب'}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Form Dialog */}
         <Dialog open={showForm} onOpenChange={(open) => !open && resetForm()}>
