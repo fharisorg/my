@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Admin() {
@@ -229,20 +229,73 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+      {/* Modern Header */}
+      <header className="bg-white border-b sticky top-0 z-50 shadow-lg backdrop-blur-sm bg-white/95">
+        <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
-              أبجد - لوحة التحكم
+            {/* Logo & Title */}
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-l from-orange-600 to-amber-600 flex items-center justify-center shadow-lg">
+                <LayoutDashboard className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                  لوحة التحكم
+                </h1>
+                <p className="text-sm text-gray-500">إدارة محتوى مكتبة أبجد</p>
+              </div>
             </div>
-            <div className="flex gap-2">
+
+            {/* Navigation */}
+            <nav className="flex items-center gap-2">
               <Link to={createPageUrl('Home')}>
-                <Button variant="ghost">الصفحة الرئيسية</Button>
+                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                  <BookOpen className="w-4 h-4" />
+                  <span className="hidden md:inline">المكتبة</span>
+                </Button>
               </Link>
               <Link to={createPageUrl('Books')}>
-                <Button variant="ghost">الكتب</Button>
+                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                  <Search className="w-4 h-4" />
+                  <span className="hidden md:inline">تصفح الكتب</span>
+                </Button>
               </Link>
+              <Button variant="ghost" size="icon" className="hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Settings className="w-4 h-4" />
+              </Button>
+            </nav>
+          </div>
+
+          {/* Stats Bar */}
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-orange-50 to-amber-50">
+                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-orange-600" />
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">إجمالي الكتب</p>
+                  <p className="text-xl font-bold text-gray-900">{books.length}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-blue-50 to-indigo-50">
+                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
+                  <span className="text-xl">⭐</span>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">كتب مميزة</p>
+                  <p className="text-xl font-bold text-gray-900">{books.filter(b => b.is_featured).length}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-green-50 to-emerald-50">
+                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
+                  <span className="text-xl">🎧</span>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-600">كتب صوتية</p>
+                  <p className="text-xl font-bold text-gray-900">{books.filter(b => b.audio_available).length}</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
