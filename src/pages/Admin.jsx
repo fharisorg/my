@@ -11,9 +11,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2, CheckSquare, Square } from 'lucide-react';
 import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function Admin() {
   const [showForm, setShowForm] = useState(false);
@@ -31,6 +32,13 @@ export default function Admin() {
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [processingStatus, setProcessingStatus] = useState({ message: '', progress: 0 });
+  const [selectedBooks, setSelectedBooks] = useState([]);
+  const [showBulkEditDialog, setShowBulkEditDialog] = useState(false);
+  const [bulkEditData, setBulkEditData] = useState({
+    author_id: '',
+    publisher_id: '',
+    category: ''
+  });
   const [formData, setFormData] = useState({
     isbn: '',
     title: '',
@@ -90,6 +98,39 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['books'] });
       toast.success('تم حذف الكتاب بنجاح');
+    },
+  });
+
+  const bulkUpdateMutation = useMutation({
+    mutationFn: async (updates) => {
+      const promises = selectedBooks.map(bookId => {
+        const book = books.find(b => b.id === bookId);
+        const selectedAuthor = updates.author_id ? authors.find(a => a.id === updates.author_id) : null;
+        const selectedPublisher = updates.publisher_id ? publishers.find(p => p.id === updates.publisher_id) : null;
+        
+        const updateData = {};
+        if (updates.author_id) {
+          updateData.author_id = updates.author_id;
+          updateData.author_name = selectedAuthor?.name;
+        }
+        if (updates.publisher_id) {
+          updateData.publisher_id = updates.publisher_id;
+          updateData.publisher_name = selectedPublisher?.name;
+        }
+        if (updates.category) {
+          updateData.category = updates.category;
+        }
+        
+        return base44.entities.Book.update(bookId, updateData);
+      });
+      return Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      setSelectedBooks([]);
+      setShowBulkEditDialog(false);
+      setBulkEditData({ author_id: '', publisher_id: '', category: '' });
+      toast.success(`تم تحديث ${selectedBooks.length} كتاب بنجاح`);
     },
   });
 
@@ -168,6 +209,38 @@ export default function Admin() {
     if (confirm('هل أنت متأكد من حذف هذا الكتاب؟')) {
       deleteBookMutation.mutate(id);
     }
+  };
+
+  const handleSelectBook = (bookId) => {
+    setSelectedBooks(prev => 
+      prev.includes(bookId) 
+        ? prev.filter(id => id !== bookId)
+        : [...prev, bookId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedBooks.length === filteredBooks.length) {
+      setSelectedBooks([]);
+    } else {
+      setSelectedBooks(filteredBooks.map(book => book.id));
+    }
+  };
+
+  const handleBulkEdit = () => {
+    if (selectedBooks.length === 0) {
+      toast.error('الرجاء اختيار كتاب واحد على الأقل');
+      return;
+    }
+    setShowBulkEditDialog(true);
+  };
+
+  const handleBulkUpdate = () => {
+    if (!bulkEditData.author_id && !bulkEditData.publisher_id && !bulkEditData.category) {
+      toast.error('الرجاء اختيار حقل واحد على الأقل للتحديث');
+      return;
+    }
+    bulkUpdateMutation.mutate(bulkEditData);
   };
 
   const resetForm = () => {
@@ -512,6 +585,39 @@ export default function Admin() {
           </CardContent>
         </Card>
 
+        {/* Bulk Actions Bar */}
+        {selectedBooks.length > 0 && (
+          <Card className="bg-gradient-to-l from-blue-50 to-indigo-50 border-blue-200">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <CheckSquare className="w-5 h-5 text-blue-600" />
+                  <span className="font-medium text-blue-900">
+                    تم تحديد {selectedBooks.length} كتاب
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleBulkEdit}
+                    size="sm"
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Pencil className="w-4 h-4 ml-2" />
+                    تعديل جماعي
+                  </Button>
+                  <Button
+                    onClick={() => setSelectedBooks([])}
+                    variant="outline"
+                    size="sm"
+                  >
+                    إلغاء التحديد
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Books List */}
         <Card>
           <CardContent className="p-6">
@@ -522,9 +628,21 @@ export default function Admin() {
                 <p className="text-gray-500">لا توجد نتائج</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <>
+                <div className="flex items-center gap-3 mb-4 pb-4 border-b">
+                  <Checkbox
+                    checked={selectedBooks.length === filteredBooks.length}
+                    onCheckedChange={handleSelectAll}
+                  />
+                  <span className="text-sm text-gray-600">تحديد الكل</span>
+                </div>
+                <div className="space-y-4">
                 {filteredBooks.map((book) => (
                   <div key={book.id} className="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                    <Checkbox
+                      checked={selectedBooks.includes(book.id)}
+                      onCheckedChange={() => handleSelectBook(book.id)}
+                    />
                     {book.cover_image ? (
                       <img src={book.cover_image} alt={book.title} className="w-16 h-24 object-cover rounded shadow" />
                     ) : (
@@ -565,10 +683,111 @@ export default function Admin() {
                     </div>
                   </div>
                 ))}
-              </div>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
+
+        {/* Bulk Edit Dialog */}
+        <Dialog open={showBulkEditDialog} onOpenChange={setShowBulkEditDialog}>
+          <DialogContent className="max-w-xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">تعديل جماعي لـ {selectedBooks.length} كتاب</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <p className="text-sm text-amber-800">
+                  <strong>ملاحظة:</strong> اختر الحقول التي تريد تحديثها. الحقول الفارغة لن يتم تغييرها.
+                </p>
+              </div>
+
+              <div>
+                <Label>المؤلف</Label>
+                <Select 
+                  value={bulkEditData.author_id} 
+                  onValueChange={(value) => setBulkEditData({ ...bulkEditData, author_id: value })}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="اختر المؤلف (اختياري)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>بدون تغيير</SelectItem>
+                    {authors.map((author) => (
+                      <SelectItem key={author.id} value={author.id}>{author.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>الناشر</Label>
+                <Select 
+                  value={bulkEditData.publisher_id} 
+                  onValueChange={(value) => setBulkEditData({ ...bulkEditData, publisher_id: value })}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="اختر الناشر (اختياري)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>بدون تغيير</SelectItem>
+                    {publishers.map((publisher) => (
+                      <SelectItem key={publisher.id} value={publisher.id}>{publisher.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>التصنيف</Label>
+                <Select 
+                  value={bulkEditData.category} 
+                  onValueChange={(value) => setBulkEditData({ ...bulkEditData, category: value })}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="اختر التصنيف (اختياري)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={null}>بدون تغيير</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex gap-3 justify-end pt-4 border-t">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setShowBulkEditDialog(false);
+                    setBulkEditData({ author_id: '', publisher_id: '', category: '' });
+                  }}
+                >
+                  إلغاء
+                </Button>
+                <Button 
+                  onClick={handleBulkUpdate}
+                  className="bg-blue-600 hover:bg-blue-700"
+                  disabled={bulkUpdateMutation.isPending}
+                >
+                  {bulkUpdateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                      جاري التحديث...
+                    </>
+                  ) : (
+                    <>
+                      <CheckSquare className="w-4 h-4 ml-2" />
+                      تحديث {selectedBooks.length} كتاب
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* CSV Import Dialog */}
         <Dialog open={showCSVImportDialog} onOpenChange={setShowCSVImportDialog}>
