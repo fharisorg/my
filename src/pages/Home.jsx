@@ -109,17 +109,11 @@ export default function Home() {
               <CardContent className="p-0">
                 <div className="flex flex-col md:flex-row gap-4 sm:gap-6 p-4 sm:p-6">
                   <div className="flex-shrink-0 mx-auto md:mx-0">
-                    {featuredBook.cover_image ? (
-                      <img
-                        src={featuredBook.cover_image}
-                        alt={featuredBook.title}
-                        className="w-32 h-48 sm:w-40 sm:h-60 md:w-48 md:h-72 object-cover rounded-lg shadow-lg"
-                      />
-                    ) : (
-                      <div className="w-32 h-48 sm:w-40 sm:h-60 md:w-48 md:h-72 bg-gradient-to-br from-orange-200 to-amber-200 rounded-lg shadow-lg flex items-center justify-center">
-                        <span className="text-3xl sm:text-4xl">📚</span>
-                      </div>
-                    )}
+                    <img
+                      src={featuredBook.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                      alt={featuredBook.title}
+                      className="w-32 h-48 sm:w-40 sm:h-60 md:w-48 md:h-72 object-cover rounded-lg shadow-lg"
+                    />
                   </div>
                   <div className="flex-1">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
@@ -188,17 +182,11 @@ export default function Home() {
                 <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
                   <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full">
                     <CardContent className="p-0">
-                      {book.cover_image ? (
-                        <img
-                          src={book.cover_image}
-                          alt={book.title}
-                          className="w-full aspect-[2/3] object-cover rounded-t-lg"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-orange-200 to-amber-200 rounded-t-lg flex items-center justify-center">
-                          <span className="text-4xl">📖</span>
-                        </div>
-                      )}
+                      <img
+                        src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                        alt={book.title}
+                        className="w-full aspect-[2/3] object-cover rounded-t-lg"
+                      />
                       <div className="p-3">
                         <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
                           {book.title}

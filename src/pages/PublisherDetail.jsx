@@ -141,17 +141,11 @@ export default function PublisherDetail() {
                 <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
                   <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full">
                     <CardContent className="p-0">
-                      {book.cover_image ? (
-                        <img
-                          src={book.cover_image}
-                          alt={book.title}
-                          className="w-full aspect-[2/3] object-cover rounded-t-lg"
-                        />
-                      ) : (
-                        <div className="w-full aspect-[2/3] bg-gradient-to-br from-orange-200 to-amber-200 rounded-t-lg flex items-center justify-center">
-                          <span className="text-4xl">📖</span>
-                        </div>
-                      )}
+                      <img
+                        src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                        alt={book.title}
+                        className="w-full aspect-[2/3] object-cover rounded-t-lg"
+                      />
                       <div className="p-3">
                         <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
                           {book.title}

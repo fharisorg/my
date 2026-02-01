@@ -643,13 +643,11 @@ export default function Admin() {
                       checked={selectedBooks.includes(book.id)}
                       onCheckedChange={() => handleSelectBook(book.id)}
                     />
-                    {book.cover_image ? (
-                      <img src={book.cover_image} alt={book.title} className="w-16 h-24 object-cover rounded shadow" />
-                    ) : (
-                      <div className="w-16 h-24 bg-gray-200 rounded flex items-center justify-center">
-                        <span className="text-2xl">📖</span>
-                      </div>
-                    )}
+                    <img 
+                      src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'} 
+                      alt={book.title} 
+                      className="w-16 h-24 object-cover rounded shadow" 
+                    />
                     <div className="flex-1">
                       <h3 className="font-semibold text-lg">{book.title}</h3>
                       <p className="text-gray-600 text-sm">{book.author_name}</p>
