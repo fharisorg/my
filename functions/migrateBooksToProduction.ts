@@ -9,14 +9,25 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // Fetch all books from Test database
-        const response = await fetch(`${Deno.env.get('BASE44_API_URL')}/apps/${Deno.env.get('BASE44_APP_ID')}/entities/Book/records?limit=10000&environment=dev`, {
+        // Use raw fetch to get test books
+        const appId = Deno.env.get('BASE44_APP_ID');
+        const apiUrl = 'https://api.base44.com';
+        
+        // Get service token from request
+        const authHeader = req.headers.get('authorization');
+        const token = authHeader?.replace('Bearer ', '');
+
+        const testBooksResponse = await fetch(`${apiUrl}/v1/data/apps/${appId}/entities/Book?limit=1000&environment=dev`, {
             headers: {
-                'Authorization': `Bearer ${Deno.env.get('BASE44_SERVICE_ROLE_KEY')}`
+                'Authorization': `Bearer ${token}`
             }
         });
         
-        const testBooks = await response.json();
+        if (!testBooksResponse.ok) {
+            throw new Error(`Failed to fetch test books: ${testBooksResponse.statusText}`);
+        }
+        
+        const testBooks = await testBooksResponse.json();
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
