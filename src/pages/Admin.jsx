@@ -11,8 +11,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Progress } from '@/components/ui/progress';
 
 export default function Admin() {
   const [showForm, setShowForm] = useState(false);
@@ -26,6 +27,8 @@ export default function Admin() {
     sheetName: ''
   });
   const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [processingStatus, setProcessingStatus] = useState({ message: '', progress: 0 });
   const [formData, setFormData] = useState({
     isbn: '',
     title: '',
@@ -195,25 +198,44 @@ export default function Admin() {
     }
 
     setImporting(true);
+    setProcessingStatus({ message: 'جاري الاتصال بـ Google Sheets...', progress: 10 });
+    
     try {
+      setProcessingStatus({ message: 'جاري قراءة البيانات من الجدول...', progress: 30 });
       const response = await base44.functions.invoke('importBooksFromSheets', importData);
-      toast.success(response.message || 'تم الاستيراد بنجاح');
+      
+      setProcessingStatus({ message: 'جاري حفظ الكتب في قاعدة البيانات...', progress: 70 });
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      setProcessingStatus({ message: 'تم الاستيراد بنجاح!', progress: 100 });
+      toast.success(response.data?.message || `تم استيراد ${response.data?.imported || 0} كتاب بنجاح`);
+      
       queryClient.invalidateQueries({ queryKey: ['books'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
       setShowImportDialog(false);
       setImportData({ spreadsheetId: '', sheetName: '' });
     } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
       toast.error('فشل الاستيراد: ' + error.message);
     } finally {
       setImporting(false);
+      setProcessingStatus({ message: '', progress: 0 });
     }
   };
 
   const handleExport = async (format) => {
+    setExporting(true);
+    setProcessingStatus({ message: `جاري جلب ${books.length} كتاب من قاعدة البيانات...`, progress: 20 });
+    
     try {
+      setProcessingStatus({ message: `جاري تحويل البيانات إلى صيغة ${format.toUpperCase()}...`, progress: 50 });
+      
       const response = await base44.functions.invoke('exportBooks', {}, { 
         responseType: 'blob',
         params: { format }
       });
+      
+      setProcessingStatus({ message: 'جاري تجهيز الملف للتحميل...', progress: 80 });
       
       const blob = new Blob([response.data], { 
         type: format === 'json' ? 'application/json' : 'text/csv; charset=utf-8' 
@@ -226,9 +248,17 @@ export default function Admin() {
       a.click();
       window.URL.revokeObjectURL(url);
       a.remove();
-      toast.success('تم تصدير الكتب بنجاح');
+      
+      setProcessingStatus({ message: 'تم التصدير بنجاح!', progress: 100 });
+      toast.success(`تم تصدير ${books.length} كتاب بنجاح`);
+      
+      await new Promise(resolve => setTimeout(resolve, 1000));
     } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
       toast.error('فشل التصدير: ' + error.message);
+    } finally {
+      setExporting(false);
+      setProcessingStatus({ message: '', progress: 0 });
     }
   };
 
@@ -331,46 +361,64 @@ export default function Admin() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">إدارة الكتب</h1>
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            <Button
-              onClick={() => handleExport('csv')}
-              variant="outline"
-              size="sm"
-              className="border-blue-600 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm"
-            >
-              <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
-              <span className="hidden sm:inline">تصدير CSV</span>
-              <span className="sm:hidden">CSV</span>
-            </Button>
-            <Button
-              onClick={() => handleExport('json')}
-              variant="outline"
-              size="sm"
-              className="border-purple-600 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm"
-            >
-              <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
-              <span className="hidden sm:inline">تصدير JSON</span>
-              <span className="sm:hidden">JSON</span>
-            </Button>
-            <Button
-              onClick={() => setShowImportDialog(true)}
-              variant="outline"
-              size="sm"
-              className="border-green-600 text-green-600 hover:bg-green-50 text-xs sm:text-sm"
-            >
-              <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
-              <span className="hidden sm:inline">استيراد من Google Sheets</span>
-              <span className="sm:hidden">استيراد</span>
-            </Button>
-            <Button
-              onClick={() => setShowForm(true)}
-              size="sm"
-              className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
-            >
-              <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
-              <span className="hidden sm:inline">إضافة كتاب جديد</span>
-              <span className="sm:hidden">إضافة كتاب</span>
-            </Button>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              <Button
+                onClick={() => handleExport('csv')}
+                variant="outline"
+                size="sm"
+                disabled={exporting}
+                className="border-blue-600 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm disabled:opacity-50"
+              >
+                {exporting ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2 animate-spin" /> : <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />}
+                <span className="hidden sm:inline">تصدير CSV</span>
+                <span className="sm:hidden">CSV</span>
+              </Button>
+              <Button
+                onClick={() => handleExport('json')}
+                variant="outline"
+                size="sm"
+                disabled={exporting}
+                className="border-purple-600 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm disabled:opacity-50"
+              >
+                {exporting ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2 animate-spin" /> : <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />}
+                <span className="hidden sm:inline">تصدير JSON</span>
+                <span className="sm:hidden">JSON</span>
+              </Button>
+              <Button
+                onClick={() => setShowImportDialog(true)}
+                variant="outline"
+                size="sm"
+                disabled={importing}
+                className="border-green-600 text-green-600 hover:bg-green-50 text-xs sm:text-sm disabled:opacity-50"
+              >
+                <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+                <span className="hidden sm:inline">استيراد من Google Sheets</span>
+                <span className="sm:hidden">استيراد</span>
+              </Button>
+              <Button
+                onClick={() => setShowForm(true)}
+                size="sm"
+                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
+              >
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+                <span className="hidden sm:inline">إضافة كتاب جديد</span>
+                <span className="sm:hidden">إضافة كتاب</span>
+              </Button>
+            </div>
+            
+            {(exporting || importing) && processingStatus.message && (
+              <Card className="bg-gradient-to-l from-blue-50 to-indigo-50 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                    <p className="text-sm font-medium text-blue-900">{processingStatus.message}</p>
+                  </div>
+                  <Progress value={processingStatus.progress} className="h-2" />
+                  <p className="text-xs text-blue-700 mt-2 text-left">{processingStatus.progress}%</p>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
 
@@ -503,6 +551,17 @@ export default function Admin() {
                 </p>
               </div>
 
+              {importing && processingStatus.message && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                    <p className="text-sm font-medium text-blue-900">{processingStatus.message}</p>
+                  </div>
+                  <Progress value={processingStatus.progress} className="h-2" />
+                  <p className="text-xs text-blue-700 mt-2 text-left">{processingStatus.progress}%</p>
+                </div>
+              )}
+
               <div className="flex gap-3 justify-end pt-4 border-t">
                 <Button 
                   type="button" 
@@ -517,7 +576,14 @@ export default function Admin() {
                   className="bg-green-600 hover:bg-green-700"
                   disabled={importing}
                 >
-                  {importing ? 'جاري الاستيراد...' : 'استيراد الكتب'}
+                  {importing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                      جاري الاستيراد...
+                    </>
+                  ) : (
+                    'استيراد الكتب'
+                  )}
                 </Button>
               </div>
             </div>
