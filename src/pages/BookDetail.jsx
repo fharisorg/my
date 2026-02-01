@@ -109,17 +109,11 @@ export default function BookDetail() {
             <div className="flex flex-col md:flex-row gap-8 p-8">
               {/* Book Cover */}
               <div className="flex-shrink-0">
-                {book.cover_image ? (
-                  <img
-                    src={book.cover_image}
-                    alt={book.title}
-                    className="w-64 h-96 object-cover rounded-lg shadow-2xl"
-                  />
-                ) : (
-                  <div className="w-64 h-96 bg-gradient-to-br from-orange-200 to-amber-200 rounded-lg shadow-2xl flex items-center justify-center">
-                    <span className="text-6xl">📚</span>
-                  </div>
-                )}
+                <img
+                  src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                  alt={book.title}
+                  className="w-64 h-96 object-cover rounded-lg shadow-2xl"
+                />
               </div>
 
               {/* Book Details */}

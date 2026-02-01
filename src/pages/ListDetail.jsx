@@ -201,17 +201,11 @@ export default function ListDetail() {
                 <CardContent className="p-4">
                   <div className="flex gap-4">
                     <Link to={createPageUrl(`BookDetail?id=${item.book.id}`)} className="flex-shrink-0">
-                      {item.book.cover_image ? (
-                        <img
-                          src={item.book.cover_image}
-                          alt={item.book.title}
-                          className="w-24 h-36 object-cover rounded-lg"
-                        />
-                      ) : (
-                        <div className="w-24 h-36 bg-gradient-to-br from-orange-200 to-amber-200 rounded-lg flex items-center justify-center">
-                          <span className="text-3xl">📖</span>
-                        </div>
-                      )}
+                      <img
+                        src={item.book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                        alt={item.book.title}
+                        className="w-24 h-36 object-cover rounded-lg"
+                      />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link to={createPageUrl(`BookDetail?id=${item.book.id}`)}>
