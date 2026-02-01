@@ -9,8 +9,14 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // Fetch all books from Test database using filter with data_env
-        const testBooks = await base44.asServiceRole.entities.Book.filter({}, '-created_date', 10000, { data_env: 'dev' });
+        // Fetch all books from Test database
+        const response = await fetch(`${Deno.env.get('BASE44_API_URL')}/apps/${Deno.env.get('BASE44_APP_ID')}/entities/Book/records?limit=10000&environment=dev`, {
+            headers: {
+                'Authorization': `Bearer ${Deno.env.get('BASE44_SERVICE_ROLE_KEY')}`
+            }
+        });
+        
+        const testBooks = await response.json();
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
