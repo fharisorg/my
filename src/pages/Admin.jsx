@@ -22,10 +22,12 @@ export default function Admin() {
   const [filterCategory, setFilterCategory] = useState('all');
   const [uploadingCover, setUploadingCover] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showCSVImportDialog, setShowCSVImportDialog] = useState(false);
   const [importData, setImportData] = useState({
     spreadsheetId: '',
     sheetName: ''
   });
+  const [csvFile, setCsvFile] = useState(null);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [processingStatus, setProcessingStatus] = useState({ message: '', progress: 0 });
@@ -223,6 +225,55 @@ export default function Admin() {
     }
   };
 
+  const handleImportCSV = async () => {
+    if (!csvFile) {
+      toast.error('الرجاء اختيار ملف CSV');
+      return;
+    }
+
+    setImporting(true);
+    setProcessingStatus({ message: 'جاري قراءة ملف CSV...', progress: 20 });
+
+    try {
+      const formData = new FormData();
+      formData.append('file', csvFile);
+
+      setProcessingStatus({ message: 'جاري معالجة البيانات...', progress: 50 });
+      
+      const response = await fetch(`${base44.functions.getUrl('importBooksFromCSV')}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${await base44.auth.getAccessToken()}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'فشل الاستيراد');
+      }
+
+      const result = await response.json();
+      
+      setProcessingStatus({ message: 'جاري حفظ الكتب...', progress: 80 });
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      setProcessingStatus({ message: 'تم الاستيراد بنجاح!', progress: 100 });
+      toast.success(result.message || `تم استيراد ${result.imported} كتاب بنجاح`);
+      
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      setShowCSVImportDialog(false);
+      setCsvFile(null);
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل الاستيراد: ' + error.message);
+    } finally {
+      setImporting(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
   const handleExport = async (format) => {
     setExporting(true);
     setProcessingStatus({ message: `جاري جلب ${books.length} كتاب من قاعدة البيانات...`, progress: 20 });
@@ -386,15 +437,26 @@ export default function Admin() {
                 <span className="sm:hidden">JSON</span>
               </Button>
               <Button
-                onClick={() => setShowImportDialog(true)}
+                onClick={() => setShowCSVImportDialog(true)}
                 variant="outline"
                 size="sm"
                 disabled={importing}
                 className="border-green-600 text-green-600 hover:bg-green-50 text-xs sm:text-sm disabled:opacity-50"
               >
                 <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
-                <span className="hidden sm:inline">استيراد من Google Sheets</span>
-                <span className="sm:hidden">استيراد</span>
+                <span className="hidden sm:inline">استيراد من CSV</span>
+                <span className="sm:hidden">CSV</span>
+              </Button>
+              <Button
+                onClick={() => setShowImportDialog(true)}
+                variant="outline"
+                size="sm"
+                disabled={importing}
+                className="border-emerald-600 text-emerald-600 hover:bg-emerald-50 text-xs sm:text-sm disabled:opacity-50"
+              >
+                <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+                <span className="hidden sm:inline">استيراد من Sheets</span>
+                <span className="sm:hidden">Sheets</span>
               </Button>
               <Button
                 onClick={() => setShowForm(true)}
@@ -508,7 +570,81 @@ export default function Admin() {
           </CardContent>
         </Card>
 
-        {/* Import Dialog */}
+        {/* CSV Import Dialog */}
+        <Dialog open={showCSVImportDialog} onOpenChange={setShowCSVImportDialog}>
+          <DialogContent className="max-w-xl" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">استيراد الكتب من ملف CSV</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <p className="text-sm text-blue-800 mb-2">
+                  <strong>تنسيق الملف المطلوب:</strong>
+                </p>
+                <p className="text-xs text-blue-700 leading-relaxed">
+                  يجب أن يحتوي ملف CSV على الأعمدة التالية بالترتيب:<br/>
+                  ISBN | العنوان | المؤلف | الناشر | التصنيف | الملخص | الوصف | رابط الغلاف | سنة النشر | عدد الصفحات | التقييم | الوسوم | مميز | صوتي
+                </p>
+              </div>
+
+              <div>
+                <Label>اختر ملف CSV *</Label>
+                <Input
+                  type="file"
+                  accept=".csv"
+                  onChange={(e) => setCsvFile(e.target.files[0])}
+                  className="mt-1"
+                />
+                {csvFile && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    الملف المحدد: {csvFile.name}
+                  </p>
+                )}
+              </div>
+
+              {importing && processingStatus.message && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+                    <p className="text-sm font-medium text-blue-900">{processingStatus.message}</p>
+                  </div>
+                  <Progress value={processingStatus.progress} className="h-2" />
+                  <p className="text-xs text-blue-700 mt-2 text-left">{processingStatus.progress}%</p>
+                </div>
+              )}
+
+              <div className="flex gap-3 justify-end pt-4 border-t">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setShowCSVImportDialog(false);
+                    setCsvFile(null);
+                  }}
+                  disabled={importing}
+                >
+                  إلغاء
+                </Button>
+                <Button 
+                  onClick={handleImportCSV}
+                  className="bg-green-600 hover:bg-green-700"
+                  disabled={importing || !csvFile}
+                >
+                  {importing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                      جاري الاستيراد...
+                    </>
+                  ) : (
+                    'استيراد الكتب'
+                  )}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Google Sheets Import Dialog */}
         <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
           <DialogContent className="max-w-xl" dir="rtl">
             <DialogHeader>
