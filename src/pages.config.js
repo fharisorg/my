@@ -49,6 +49,7 @@
  */
 import Admin from './pages/Admin';
 import AuthorDetail from './pages/AuthorDetail';
+import AuthorsPublishers from './pages/AuthorsPublishers';
 import BookDetail from './pages/BookDetail';
 import Books from './pages/Books';
 import FollowedLists from './pages/FollowedLists';
@@ -57,12 +58,12 @@ import ListDetail from './pages/ListDetail';
 import MyLists from './pages/MyLists';
 import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
-import AuthorsPublishers from './pages/AuthorsPublishers';
 
 
 export const PAGES = {
     "Admin": Admin,
     "AuthorDetail": AuthorDetail,
+    "AuthorsPublishers": AuthorsPublishers,
     "BookDetail": BookDetail,
     "Books": Books,
     "FollowedLists": FollowedLists,
@@ -71,7 +72,6 @@ export const PAGES = {
     "MyLists": MyLists,
     "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
-    "AuthorsPublishers": AuthorsPublishers,
 }
 
 export const pagesConfig = {

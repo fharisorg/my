@@ -210,27 +210,28 @@ export default function AuthorsPublishers() {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
       {/* Header */}
       <header className="bg-white border-b shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+              <h1 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
                 إدارة المؤلفين والناشرين
               </h1>
-              <p className="text-sm text-gray-500 mt-1">إضافة وتحرير المؤلفين ودور النشر</p>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">إضافة وتحرير المؤلفين ودور النشر</p>
             </div>
             <Link to={createPageUrl('Admin')}>
-              <Button variant="ghost">
-                <ArrowRight className="w-4 h-4 ml-2" />
-                العودة لإدارة الكتب
+              <Button variant="ghost" size="sm">
+                <ArrowRight className="w-4 h-4 ml-1 sm:ml-2" />
+                <span className="hidden sm:inline">العودة لإدارة الكتب</span>
+                <span className="sm:hidden">العودة</span>
               </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
+          <TabsList className="grid w-full grid-cols-2 mb-6 sm:mb-8">
             <TabsTrigger value="authors" className="gap-2">
               <User className="w-4 h-4" />
               المؤلفين ({authors.length})
@@ -243,18 +244,19 @@ export default function AuthorsPublishers() {
 
           {/* Authors Tab */}
           <TabsContent value="authors">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">قائمة المؤلفين</h2>
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">قائمة المؤلفين</h2>
               <Button
                 onClick={() => setShowAuthorForm(true)}
-                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
+                size="sm"
+                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
               >
-                <Plus className="w-5 h-5 ml-2" />
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
                 إضافة مؤلف جديد
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {loadingAuthors ? (
                 <div className="col-span-full text-center py-12">جاري التحميل...</div>
               ) : authors.length === 0 ? (
@@ -311,18 +313,19 @@ export default function AuthorsPublishers() {
 
           {/* Publishers Tab */}
           <TabsContent value="publishers">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">قائمة الناشرين</h2>
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">قائمة الناشرين</h2>
               <Button
                 onClick={() => setShowPublisherForm(true)}
-                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
+                size="sm"
+                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
               >
-                <Plus className="w-5 h-5 ml-2" />
+                <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
                 إضافة ناشر جديد
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {loadingPublishers ? (
                 <div className="col-span-full text-center py-12">جاري التحميل...</div>
               ) : publishers.length === 0 ? (

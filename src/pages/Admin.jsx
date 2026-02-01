@@ -231,72 +231,72 @@ export default function Admin() {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
       {/* Modern Header */}
       <header className="bg-white border-b sticky top-0 z-50 shadow-lg backdrop-blur-sm bg-white/95">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
             {/* Logo & Title */}
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-l from-orange-600 to-amber-600 flex items-center justify-center shadow-lg">
-                <LayoutDashboard className="w-6 h-6 text-white" />
+            <div className="flex items-center gap-2 sm:gap-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-l from-orange-600 to-amber-600 flex items-center justify-center shadow-lg">
+                <LayoutDashboard className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
                   لوحة التحكم
                 </h1>
-                <p className="text-sm text-gray-500">إدارة محتوى مكتبة أبجد</p>
+                <p className="text-xs sm:text-sm text-gray-500 hidden sm:block">إدارة محتوى مكتبة أبجد</p>
               </div>
             </div>
 
             {/* Navigation */}
-            <nav className="flex items-center gap-2">
+            <nav className="flex items-center gap-1 sm:gap-2">
               <Link to={createPageUrl('Home')}>
-                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
                   <BookOpen className="w-4 h-4" />
-                  <span className="hidden md:inline">المكتبة</span>
+                  <span className="hidden lg:inline text-xs sm:text-sm">المكتبة</span>
                 </Button>
               </Link>
               <Link to={createPageUrl('Books')}>
-                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
                   <Search className="w-4 h-4" />
-                  <span className="hidden md:inline">تصفح الكتب</span>
+                  <span className="hidden lg:inline text-xs sm:text-sm">تصفح الكتب</span>
                 </Button>
               </Link>
               <Link to={createPageUrl('AuthorsPublishers')}>
-                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
                   <Settings className="w-4 h-4" />
-                  <span className="hidden md:inline">المؤلفين والناشرين</span>
+                  <span className="hidden xl:inline text-xs sm:text-sm">المؤلفين والناشرين</span>
                 </Button>
               </Link>
             </nav>
           </div>
 
           {/* Stats Bar */}
-          <div className="mt-4 pt-4 border-t border-gray-100">
-            <div className="grid grid-cols-3 gap-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-orange-50 to-amber-50">
-                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-orange-600" />
+          <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-100">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gradient-to-l from-orange-50 to-amber-50">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600" />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-600">إجمالي الكتب</p>
-                  <p className="text-xl font-bold text-gray-900">{books.length}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-blue-50 to-indigo-50">
-                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
-                  <span className="text-xl">⭐</span>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-600">كتب مميزة</p>
-                  <p className="text-xl font-bold text-gray-900">{books.filter(b => b.is_featured).length}</p>
+                <div className="text-center sm:text-right">
+                  <p className="text-[10px] sm:text-xs text-gray-600">إجمالي الكتب</p>
+                  <p className="text-base sm:text-xl font-bold text-gray-900">{books.length}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-l from-green-50 to-emerald-50">
-                <div className="w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center">
-                  <span className="text-xl">🎧</span>
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gradient-to-l from-blue-50 to-indigo-50">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                  <span className="text-base sm:text-xl">⭐</span>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-600">كتب صوتية</p>
-                  <p className="text-xl font-bold text-gray-900">{books.filter(b => b.audio_available).length}</p>
+                <div className="text-center sm:text-right">
+                  <p className="text-[10px] sm:text-xs text-gray-600">كتب مميزة</p>
+                  <p className="text-base sm:text-xl font-bold text-gray-900">{books.filter(b => b.is_featured).length}</p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gradient-to-l from-green-50 to-emerald-50">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+                  <span className="text-base sm:text-xl">🎧</span>
+                </div>
+                <div className="text-center sm:text-right">
+                  <p className="text-[10px] sm:text-xs text-gray-600">كتب صوتية</p>
+                  <p className="text-base sm:text-xl font-bold text-gray-900">{books.filter(b => b.audio_available).length}</p>
                 </div>
               </div>
             </div>
@@ -304,24 +304,28 @@ export default function Admin() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">إدارة الكتب</h1>
-          <div className="flex gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">إدارة الكتب</h1>
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <Button
               onClick={() => setShowImportDialog(true)}
               variant="outline"
-              className="border-green-600 text-green-600 hover:bg-green-50"
+              size="sm"
+              className="border-green-600 text-green-600 hover:bg-green-50 text-xs sm:text-sm"
             >
-              <FileSpreadsheet className="w-5 h-5 ml-2" />
-              استيراد من Google Sheets
+              <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+              <span className="hidden sm:inline">استيراد من Google Sheets</span>
+              <span className="sm:hidden">استيراد</span>
             </Button>
             <Button
               onClick={() => setShowForm(true)}
-              className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"
+              size="sm"
+              className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
             >
-              <Plus className="w-5 h-5 ml-2" />
-              إضافة كتاب جديد
+              <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+              <span className="hidden sm:inline">إضافة كتاب جديد</span>
+              <span className="sm:hidden">إضافة كتاب</span>
             </Button>
           </div>
         </div>
