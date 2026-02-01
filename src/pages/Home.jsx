@@ -42,7 +42,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             <div className="flex items-center justify-between sm:justify-start gap-3">
               <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
-                أبجد
+                فهارس
               </div>
               <Link to={createPageUrl('Admin')} className="sm:hidden">
                 <Button size="sm" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
@@ -94,7 +94,7 @@ export default function Home() {
               "قرأت كتاباً في يوم من الأيام؛ فتغيرت حياتي كلها." - أورهان باموق
             </p>
             <p className="text-sm sm:text-base text-gray-600 max-w-3xl mx-auto leading-relaxed px-4">
-              أهلاً بك في مكتبة أبجد! ابدأ رحلتك في عالم قراءة الكتب الإلكترونية واستمتع بقراءة آلاف الكتب والروايات العربية والعالمية المترجمة على أبجد.
+              أهلاً بك في مكتبة فهارس! ابدأ رحلتك في عالم قراءة الكتب الإلكترونية واستمتع بقراءة آلاف الكتب والروايات العربية والعالمية المترجمة على فهارس.
             </p>
           </div>
         </div>
@@ -127,7 +127,7 @@ export default function Home() {
                       {featuredBook.audio_available && (
                         <span className="text-orange-600 flex items-center gap-1 text-xs sm:text-sm">
                           <Headphones className="w-3 h-3 sm:w-4 sm:h-4" />
-                          اسمع على أبجد 🎧
+                          اسمع على فهارس 🎧
                         </span>
                       )}
                     </div>
@@ -225,7 +225,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="text-center text-gray-600">
             <p className="font-semibold text-lg sm:text-xl mb-2 bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
-              أبجد
+              فهارس
             </p>
             <p className="text-xs sm:text-sm">مكتبة الكتب الإلكترونية العربية</p>
           </div>

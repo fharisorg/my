@@ -242,7 +242,7 @@ export default function Admin() {
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
                   لوحة التحكم
                 </h1>
-                <p className="text-xs sm:text-sm text-gray-500 hidden sm:block">إدارة محتوى مكتبة أبجد</p>
+                <p className="text-xs sm:text-sm text-gray-500 hidden sm:block">إدارة محتوى مكتبة فهارس</p>
               </div>
             </div>
 
