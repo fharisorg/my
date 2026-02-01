@@ -57,6 +57,7 @@ import ListDetail from './pages/ListDetail';
 import MyLists from './pages/MyLists';
 import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
+import AuthorsPublishers from './pages/AuthorsPublishers';
 
 
 export const PAGES = {
@@ -70,6 +71,7 @@ export const PAGES = {
     "MyLists": MyLists,
     "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
+    "AuthorsPublishers": AuthorsPublishers,
 }
 
 export const pagesConfig = {

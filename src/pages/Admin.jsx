@@ -260,9 +260,12 @@ export default function Admin() {
                   <span className="hidden md:inline">تصفح الكتب</span>
                 </Button>
               </Link>
-              <Button variant="ghost" size="icon" className="hover:bg-orange-50 hover:text-orange-600 transition-all">
-                <Settings className="w-4 h-4" />
-              </Button>
+              <Link to={createPageUrl('AuthorsPublishers')}>
+                <Button variant="ghost" className="gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                  <Settings className="w-4 h-4" />
+                  <span className="hidden md:inline">المؤلفين والناشرين</span>
+                </Button>
+              </Link>
             </nav>
           </div>
 
