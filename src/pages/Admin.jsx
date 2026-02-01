@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Admin() {
@@ -208,6 +208,30 @@ export default function Admin() {
     }
   };
 
+  const handleExport = async (format) => {
+    try {
+      const response = await base44.functions.invoke('exportBooks', {}, { 
+        responseType: 'blob',
+        params: { format }
+      });
+      
+      const blob = new Blob([response.data], { 
+        type: format === 'json' ? 'application/json' : 'text/csv; charset=utf-8' 
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = format === 'json' ? 'books.json' : 'books.csv';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+      toast.success('تم تصدير الكتب بنجاح');
+    } catch (error) {
+      toast.error('فشل التصدير: ' + error.message);
+    }
+  };
+
   const categories = [
     'روايات وقصص',
     'كتب الأدب',
@@ -308,6 +332,26 @@ export default function Admin() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">إدارة الكتب</h1>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <Button
+              onClick={() => handleExport('csv')}
+              variant="outline"
+              size="sm"
+              className="border-blue-600 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm"
+            >
+              <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+              <span className="hidden sm:inline">تصدير CSV</span>
+              <span className="sm:hidden">CSV</span>
+            </Button>
+            <Button
+              onClick={() => handleExport('json')}
+              variant="outline"
+              size="sm"
+              className="border-purple-600 text-purple-600 hover:bg-purple-50 text-xs sm:text-sm"
+            >
+              <Download className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+              <span className="hidden sm:inline">تصدير JSON</span>
+              <span className="sm:hidden">JSON</span>
+            </Button>
             <Button
               onClick={() => setShowImportDialog(true)}
               variant="outline"
