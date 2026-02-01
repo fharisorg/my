@@ -9,8 +9,8 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // Fetch all books from Test database
-        const testBooks = await base44.asServiceRole.entities.Book.list('-created_date', 10000, { data_env: 'dev' });
+        // Fetch all books from Test database using filter with data_env
+        const testBooks = await base44.asServiceRole.entities.Book.filter({}, '-created_date', 10000, { data_env: 'dev' });
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
