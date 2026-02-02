@@ -223,17 +223,18 @@ export default function MyFollowing() {
                 )}
               </div>
             ) : (
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm text-gray-600">
-                  {allFollowedBooks.length} كتاب
-                </p>
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <Calendar className="w-4 h-4" />
-                  <span>محدث باستمرار</span>
+              <>
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-sm text-gray-600">
+                    {allFollowedBooks.length} كتاب
+                  </p>
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <Calendar className="w-4 h-4" />
+                    <span>محدث باستمرار</span>
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
                 {allFollowedBooks.map((book) => {
                   const bookAuthor = authors.find(a => a.id === book.author_id);
                   const isNewBook = new Date(book.created_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
