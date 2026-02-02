@@ -267,6 +267,38 @@ export default function Admin() {
     bulkUpdateMutation.mutate(bulkEditData);
   };
 
+  const handleEnrichContent = async () => {
+    if (selectedBooks.length === 0) {
+      toast.error('الرجاء اختيار كتاب واحد على الأقل');
+      return;
+    }
+
+    if (!confirm(`هل تريد إثراء محتوى ${selectedBooks.length} كتاب باستخدام الذكاء الاصطناعي؟\n\nسيتم إنشاء أو تحسين: الملخص، الوصف، والوسوم للكتب التي تحتاج إلى إثراء.`)) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري تحليل الكتب...', progress: 20 });
+
+    try {
+      setProcessingStatus({ message: 'جاري إثراء المحتوى بالذكاء الاصطناعي...', progress: 50 });
+      const response = await base44.functions.invoke('enrichBookContent', { bookIds: selectedBooks });
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم إثراء المحتوى بنجاح');
+      
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      setSelectedBooks([]);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل إثراء المحتوى: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
   const resetForm = () => {
     setFormData({
       isbn: '',
@@ -832,6 +864,15 @@ export default function Admin() {
                   </span>
                 </div>
                 <div className="flex gap-2">
+                  <Button
+                    onClick={handleEnrichContent}
+                    size="sm"
+                    className="bg-purple-600 hover:bg-purple-700"
+                    disabled={processingTask}
+                  >
+                    <TrendingUp className="w-4 h-4 ml-2" />
+                    إثراء بالذكاء الاصطناعي
+                  </Button>
                   <Button
                     onClick={handleBulkEdit}
                     size="sm"
