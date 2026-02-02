@@ -197,11 +197,19 @@ export default function BookDetail() {
                     bookAuthor={book.author_name}
                     bookUrl={window.location.href}
                   />
-                  <Link to={createPageUrl(`SuggestEdit?type=Book&id=${bookId}`)}>
-                    <Button variant="outline" className="text-lg px-8 py-6">
-                      اقترح تعديل
-                    </Button>
-                  </Link>
+                  {user?.role === 'admin' ? (
+                    <Link to={createPageUrl(`Admin?editBook=${bookId}`)}>
+                      <Button className="text-lg px-8 py-6 bg-blue-600 hover:bg-blue-700">
+                        تحرير
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to={createPageUrl(`SuggestEdit?type=Book&id=${bookId}`)}>
+                      <Button variant="outline" className="text-lg px-8 py-6">
+                        اقترح تعديل
+                      </Button>
+                    </Link>
+                  )}
                   {book.audio_available && (
                     <Button variant="outline" className="text-lg px-8 py-6">
                       <Headphones className="w-5 h-5 ml-2" />

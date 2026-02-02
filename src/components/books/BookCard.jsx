@@ -3,12 +3,21 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Headphones, Star, Calendar, BookOpen } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Headphones, Star, Calendar, BookOpen, Edit } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 
 export default function BookCard({ book }) {
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: () => base44.auth.me(),
+  });
+
+  const isAdmin = user?.role === 'admin';
   return (
-    <Link to={createPageUrl(`BookDetail?id=${book.id}`)}>
-      <Card className="hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer h-full group relative overflow-hidden">
+    <Card className="hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer h-full group relative overflow-hidden">
+      <Link to={createPageUrl(`BookDetail?id=${book.id}`)} className="block">
         <CardContent className="p-0">
           {/* Cover Image */}
           <div className="relative overflow-hidden">
@@ -79,7 +88,19 @@ export default function BookCard({ book }) {
             )}
           </div>
         </CardContent>
-      </Card>
-    </Link>
+      </Link>
+
+      {/* Admin Edit Button */}
+      {isAdmin && (
+        <div className="absolute bottom-4 left-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+          <Link to={createPageUrl(`Admin?editBook=${book.id}`)} onClick={(e) => e.stopPropagation()}>
+            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg">
+              <Edit className="w-3 h-3 ml-1" />
+              تحرير
+            </Button>
+          </Link>
+        </div>
+      )}
+    </Card>
   );
 }
