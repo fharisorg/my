@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2, CheckSquare, Square } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2, CheckSquare, Square, Copy, Users, Building } from 'lucide-react';
 import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -32,6 +32,7 @@ export default function Admin() {
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [processingStatus, setProcessingStatus] = useState({ message: '', progress: 0 });
+  const [processingTask, setProcessingTask] = useState(false);
   const [selectedBooks, setSelectedBooks] = useState([]);
   const [showBulkEditDialog, setShowBulkEditDialog] = useState(false);
   const [bulkEditData, setBulkEditData] = useState({
@@ -347,6 +348,86 @@ export default function Admin() {
     }
   };
 
+  const handleRemoveDuplicates = async () => {
+    if (!confirm('هل أنت متأكد من حذف الكتب المكررة بناءً على ISBN؟ سيتم الاحتفاظ بأقدم نسخة فقط.')) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري البحث عن الكتب المكررة...', progress: 20 });
+
+    try {
+      setProcessingStatus({ message: 'جاري حذف المكررات...', progress: 50 });
+      const response = await base44.functions.invoke('removeDuplicateBooks');
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم حذف الكتب المكررة');
+      
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل حذف المكررات: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
+  const handleImportAuthors = async () => {
+    if (!confirm('هل تريد استيراد المؤلفين من الكتب وربطهم تلقائياً؟')) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري استخراج أسماء المؤلفين من الكتب...', progress: 20 });
+
+    try {
+      setProcessingStatus({ message: 'جاري إنشاء المؤلفين الجدد...', progress: 50 });
+      const response = await base44.functions.invoke('importAuthorsFromBooks');
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم استيراد المؤلفين بنجاح');
+      
+      queryClient.invalidateQueries({ queryKey: ['authors'] });
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل استيراد المؤلفين: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
+  const handleImportPublishers = async () => {
+    if (!confirm('هل تريد استيراد الناشرين من الكتب وربطهم تلقائياً؟')) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري استخراج أسماء الناشرين من الكتب...', progress: 20 });
+
+    try {
+      setProcessingStatus({ message: 'جاري إنشاء الناشرين الجدد...', progress: 50 });
+      const response = await base44.functions.invoke('importPublishersFromBooks');
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم استيراد الناشرين بنجاح');
+      
+      queryClient.invalidateQueries({ queryKey: ['publishers'] });
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل استيراد الناشرين: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
   const handleExport = async (format) => {
     setExporting(true);
     setProcessingStatus({ message: `جاري جلب ${books.length} كتاب من قاعدة البيانات...`, progress: 20 });
@@ -486,6 +567,48 @@ export default function Admin() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">إدارة الكتب</h1>
           <div className="flex flex-col gap-3">
+            {/* Maintenance Tools */}
+            <Card className="bg-gradient-to-l from-purple-50 to-indigo-50 border-purple-200">
+              <CardContent className="p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Settings className="w-4 h-4 text-purple-600" />
+                  <h3 className="text-sm font-semibold text-purple-900">أدوات الصيانة</h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    onClick={handleRemoveDuplicates}
+                    variant="outline"
+                    size="sm"
+                    disabled={processingTask}
+                    className="border-red-600 text-red-600 hover:bg-red-50 text-xs"
+                  >
+                    <Copy className="w-3 h-3 ml-1" />
+                    حذف المكررات
+                  </Button>
+                  <Button
+                    onClick={handleImportAuthors}
+                    variant="outline"
+                    size="sm"
+                    disabled={processingTask}
+                    className="border-blue-600 text-blue-600 hover:bg-blue-50 text-xs"
+                  >
+                    <Users className="w-3 h-3 ml-1" />
+                    استيراد المؤلفين
+                  </Button>
+                  <Button
+                    onClick={handleImportPublishers}
+                    variant="outline"
+                    size="sm"
+                    disabled={processingTask}
+                    className="border-green-600 text-green-600 hover:bg-green-50 text-xs"
+                  >
+                    <Building className="w-3 h-3 ml-1" />
+                    استيراد الناشرين
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               <Button
                 onClick={() => handleExport('csv')}
@@ -549,7 +672,7 @@ export default function Admin() {
               </Link>
             </div>
             
-            {(exporting || importing) && processingStatus.message && (
+            {(exporting || importing || processingTask) && processingStatus.message && (
               <Card className="bg-gradient-to-l from-blue-50 to-indigo-50 border-blue-200">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3 mb-3">
