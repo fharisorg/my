@@ -112,8 +112,8 @@ Deno.serve(async (req) => {
                 try {
                     for (const update of updates) {
                         await base44.asServiceRole.entities.Book.update(update.id, { author_id: update.author_id });
-                        // تأخير صغير لتجنب تجاوز حد الطلبات
-                        await new Promise(resolve => setTimeout(resolve, 50));
+                        // تأخير لتجنب تجاوز حد الطلبات
+                        await new Promise(resolve => setTimeout(resolve, 200));
                     }
                     updatedCount += updates.length;
                     results.push({
