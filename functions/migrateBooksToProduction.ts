@@ -21,12 +21,11 @@ Deno.serve(async (req) => {
             });
         }
 
-        // تحضير البيانات للنقل (إزالة الحقول التي لا نحتاجها)
+        // تحضير البيانات للنقل (التأكد من وجود الحقول المطلوبة)
         const booksToMigrate = testBooks.map(book => {
-            const bookData = { ...book.data };
-            // التأكد من عدم نقل الحقول الداخلية
-            return bookData;
-        });
+            // book.data يحتوي على بيانات الكتاب
+            return book.data;
+        }).filter(book => book && book.title); // تصفية الكتب التي لا تحتوي على عنوان
 
         // النقل على دفعات (100 كتاب في كل دفعة)
         const batchSize = 100;
