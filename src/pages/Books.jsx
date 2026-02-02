@@ -14,6 +14,7 @@ export default function Books() {
   const [searchFilters, setSearchFilters] = useState({
     title: '',
     author: '',
+    isbn: '',
     publisher: '',
     tags: '',
     category: 'all',
@@ -34,6 +35,7 @@ export default function Books() {
     setSearchFilters({
       title: '',
       author: '',
+      isbn: '',
       publisher: '',
       tags: '',
       category: 'all',
@@ -51,6 +53,9 @@ export default function Books() {
     
     const matchesAuthor = !searchFilters.author || 
       (book.author_name && book.author_name.toLowerCase().includes(searchFilters.author.toLowerCase()));
+    
+    const matchesISBN = !searchFilters.isbn || 
+      (book.isbn && book.isbn.toLowerCase().includes(searchFilters.isbn.toLowerCase()));
     
     const matchesPublisher = !searchFilters.publisher || 
       (book.publisher_name && book.publisher_name.toLowerCase().includes(searchFilters.publisher.toLowerCase()));
@@ -87,7 +92,7 @@ export default function Books() {
     // Featured filter
     const matchesFeatured = !searchFilters.featuredOnly || book.is_featured;
     
-    return matchesTitle && matchesAuthor && matchesPublisher && matchesTags && 
+    return matchesTitle && matchesAuthor && matchesISBN && matchesPublisher && matchesTags && 
            matchesCategory && matchesYear && matchesRating && matchesAudio && matchesFeatured;
   });
 
@@ -147,7 +152,7 @@ export default function Books() {
                 <h2 className="text-2xl font-bold text-gray-900">
                   {filteredBooks.length} كتاب
                 </h2>
-                {(searchFilters.title || searchFilters.author || searchFilters.publisher || 
+                {(searchFilters.title || searchFilters.author || searchFilters.isbn || searchFilters.publisher || 
                   searchFilters.tags || searchFilters.category !== 'all' || searchFilters.year !== 'all' || 
                   searchFilters.minRating !== 'all' || searchFilters.audioOnly || searchFilters.featuredOnly) && (
                   <Button variant="ghost" size="sm" onClick={clearFilters}>
@@ -166,6 +171,11 @@ export default function Books() {
                 {searchFilters.author && (
                   <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
                     المؤلف: {searchFilters.author}
+                  </span>
+                )}
+                {searchFilters.isbn && (
+                  <span className="text-xs bg-teal-100 text-teal-700 px-3 py-1 rounded-full">
+                    ISBN: {searchFilters.isbn}
                   </span>
                 )}
                 {searchFilters.publisher && (

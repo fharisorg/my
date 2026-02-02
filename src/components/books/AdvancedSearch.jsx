@@ -59,6 +59,17 @@ export default function AdvancedSearch({ filters, onFiltersChange, onClear }) {
             />
           </div>
 
+          {/* Search by ISBN */}
+          <div>
+            <Label className="text-sm font-medium text-gray-700">ISBN</Label>
+            <Input
+              placeholder="أدخل رقم ISBN..."
+              value={filters.isbn}
+              onChange={(e) => onFiltersChange({ ...filters, isbn: e.target.value })}
+              className="mt-1"
+            />
+          </div>
+
           {/* Search by Publisher */}
           <div>
             <Label className="text-sm font-medium text-gray-700">الناشر</Label>
