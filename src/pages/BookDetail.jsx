@@ -259,6 +259,27 @@ export default function BookDetail() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Purchase Links Section */}
+        <div className="mt-12">
+          <PurchaseLinks purchaseLinks={book.purchase_links} />
+        </div>
+
+        {/* AI Summary Section */}
+        <div className="mt-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">ملخص بالذكاء الاصطناعي</h2>
+          <BookSummary book={book} />
+        </div>
+
+        {/* Reviews Section */}
+        <div className="mt-12">
+          <BookReviews bookId={bookId} />
+        </div>
+
+        {/* Discussions Section */}
+        <div className="mt-12">
+          <BookDiscussions bookId={bookId} />
+        </div>
       </div>
     </div>
   );
