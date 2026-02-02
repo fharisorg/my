@@ -9,12 +9,26 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب من قاعدة البيانات Production
-        const booksData = await base44.asServiceRole.entities.Book.filter({});
+        console.log('Starting author migration...');
+
+        // قراءة جميع الكتب بطريقة تدريجية
+        let allBooks = [];
+        let skip = 0;
+        const limit = 1000;
         
-        console.log(`Total books found: ${booksData?.length || 0}`);
+        while (true) {
+            console.log(`Fetching books, skip: ${skip}`);
+            const batch = await base44.asServiceRole.entities.Book.filter({}, '-created_date', limit, skip);
+            if (!batch || batch.length === 0) break;
+            allBooks = allBooks.concat(batch);
+            console.log(`Total books loaded so far: ${allBooks.length}`);
+            if (batch.length < limit) break;
+            skip += limit;
+        }
         
-        if (!booksData || booksData.length === 0) {
+        console.log(`Total books found: ${allBooks.length}`);
+        
+        if (allBooks.length === 0) {
             return Response.json({ 
                 success: true, 
                 message: 'لا توجد كتب',
@@ -24,24 +38,30 @@ Deno.serve(async (req) => {
 
         // استخراج أسماء المؤلفين الفريدة من author_name
         const authorNamesSet = new Set();
-        let processedCount = 0;
-        for (const book of booksData) {
+        for (const book of allBooks) {
             const authorName = book.data?.author_name || book.author_name;
             if (authorName && authorName.trim()) {
                 authorNamesSet.add(authorName.trim());
             }
-            processedCount++;
-            if (processedCount % 10000 === 0) {
-                console.log(`Processed ${processedCount} books, found ${authorNamesSet.size} unique authors so far`);
-            }
         }
 
         const uniqueAuthorNames = Array.from(authorNamesSet);
-        console.log(`Found ${uniqueAuthorNames.length} unique authors from ${processedCount} books`);
+        console.log(`Found ${uniqueAuthorNames.length} unique authors`);
 
         // التحقق من المؤلفين الموجودين بالفعل
-        const existingAuthors = await base44.asServiceRole.entities.Author.filter({});
-        const existingAuthorNames = new Set(existingAuthors.map(a => a.name));
+        let existingAuthors = [];
+        skip = 0;
+        
+        while (true) {
+            const batch = await base44.asServiceRole.entities.Author.filter({}, '-created_date', limit, skip);
+            if (!batch || batch.length === 0) break;
+            existingAuthors = existingAuthors.concat(batch);
+            if (batch.length < limit) break;
+            skip += limit;
+        }
+        
+        const existingAuthorNames = new Set(existingAuthors.map(a => a.data?.name || a.name));
+        console.log(`Found ${existingAuthors.length} existing authors`);
 
         // تصفية المؤلفين الجدد فقط
         const newAuthors = uniqueAuthorNames
