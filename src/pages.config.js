@@ -60,6 +60,7 @@ import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
 import SuggestEdit from './pages/SuggestEdit';
 import ReviewSuggestions from './pages/ReviewSuggestions';
+import MyFollowing from './pages/MyFollowing';
 
 
 export const PAGES = {
@@ -76,6 +77,7 @@ export const PAGES = {
     "PublisherDetail": PublisherDetail,
     "SuggestEdit": SuggestEdit,
     "ReviewSuggestions": ReviewSuggestions,
+    "MyFollowing": MyFollowing,
 }
 
 export const pagesConfig = {

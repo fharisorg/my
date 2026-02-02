@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Search, Headphones } from 'lucide-react';
+import NotificationBell from '@/components/notifications/NotificationBell';
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,19 +63,20 @@ export default function Home() {
                 />
               </div>
             </div>
-            <div className="hidden sm:flex gap-1 lg:gap-2 flex-wrap">
+            <div className="hidden sm:flex gap-1 lg:gap-2 flex-wrap items-center">
               <Link to={createPageUrl('Books')}>
                 <Button variant="ghost" size="sm" className="text-xs lg:text-sm">الكتب</Button>
               </Link>
               <Link to={createPageUrl('MyLists')}>
                 <Button variant="ghost" size="sm" className="text-xs lg:text-sm">قوائمي</Button>
               </Link>
+              <Link to={createPageUrl('MyFollowing')}>
+                <Button variant="ghost" size="sm" className="text-xs lg:text-sm">متابعاتي</Button>
+              </Link>
               <Link to={createPageUrl('PublicLists')}>
                 <Button variant="ghost" size="sm" className="text-xs lg:text-sm hidden md:inline-flex">القوائم العامة</Button>
               </Link>
-              <Link to={createPageUrl('FollowedLists')}>
-                <Button variant="ghost" size="sm" className="text-xs lg:text-sm hidden lg:inline-flex">متابعاتي</Button>
-              </Link>
+              <NotificationBell />
               <Link to={createPageUrl('Admin')}>
                 <Button size="sm" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs lg:text-sm">
                   إدارة
