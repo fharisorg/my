@@ -10,6 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowRight, Headphones, Star, BookmarkPlus } from 'lucide-react';
 import BookReviews from '../components/books/BookReviews';
 import BookDiscussions from '../components/books/BookDiscussions';
+import SocialShare from '../components/books/SocialShare';
+import BookSummary from '../components/books/BookSummary';
+import PurchaseLinks from '../components/books/PurchaseLinks';
 import { toast } from 'sonner';
 
 export default function BookDetail() {
@@ -189,6 +192,11 @@ export default function BookDetail() {
                   <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-lg px-8 py-6">
                     اقرأ الآن
                   </Button>
+                  <SocialShare 
+                    bookTitle={book.title}
+                    bookAuthor={book.author_name}
+                    bookUrl={window.location.href}
+                  />
                   <Link to={createPageUrl(`SuggestEdit?type=Book&id=${bookId}`)}>
                     <Button variant="outline" className="text-lg px-8 py-6">
                       اقترح تعديل
