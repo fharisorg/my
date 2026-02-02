@@ -83,13 +83,13 @@ export default function AuthorDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
+    <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
       <ModernHeader />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Author Info */}
         <Card className="mb-12 shadow-2xl overflow-hidden">
-          <div className="bg-gradient-to-l from-orange-600 to-amber-600 h-32"></div>
+          <div className="h-32" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}></div>
           <CardContent className="p-6 sm:p-8 -mt-16">
             <div className="flex flex-col md:flex-row gap-6 md:gap-8">
               {/* Author Photo */}
@@ -114,8 +114,8 @@ export default function AuthorDetail() {
                 {/* Quick Stats */}
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 mb-6">
                   {author.nationality && (
-                    <div className="flex items-center gap-2 bg-orange-50 px-3 py-1.5 rounded-full">
-                      <MapPin className="w-4 h-4 text-orange-600" />
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full" style={{background: '#e9e5cd'}}>
+                      <MapPin className="w-4 h-4" style={{color: '#75420e'}} />
                       <span className="text-sm font-medium text-gray-700">{author.nationality}</span>
                     </div>
                   )}
@@ -129,9 +129,9 @@ export default function AuthorDetail() {
 
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6 max-w-md mx-auto md:mx-0">
-                  <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 border border-orange-100">
+                  <div className="rounded-xl p-4 border" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #f5f3e8)', borderColor: '#e9e5cd'}}>
                     <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
-                      <BookOpen className="w-5 h-5 text-orange-600" />
+                      <BookOpen className="w-5 h-5" style={{color: '#75420e'}} />
                       <span className="text-xs text-gray-600 font-medium">الكتب</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900">{authorBooks.length}</p>
@@ -151,7 +151,8 @@ export default function AuthorDetail() {
                     onClick={handleFollowToggle}
                     size="lg"
                     variant={isFollowing ? "outline" : "default"}
-                    className={`${!isFollowing && "bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700"} shadow-lg`}
+                    className={`shadow-lg ${!isFollowing && "text-white"}`}
+                    style={!isFollowing ? {background: 'linear-gradient(to left, #75420e, #553b08)'} : {}}
                   >
                     {isFollowing ? (
                       <>
@@ -188,10 +189,10 @@ export default function AuthorDetail() {
             {author.bio && (
               <div className="mt-8 sm:mt-10">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-6 h-6 text-orange-600" />
+                  <TrendingUp className="w-6 h-6" style={{color: '#75420e'}} />
                   نبذة عن المؤلف
                 </h2>
-                <p className="text-base sm:text-lg text-gray-700 leading-relaxed bg-gradient-to-br from-gray-50 to-orange-50/30 p-6 sm:p-8 rounded-xl border-r-4 border-orange-500">
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed p-6 sm:p-8 rounded-xl border-r-4" style={{background: 'linear-gradient(to bottom right, #f5f5f5, #e9e5cd)', borderColor: '#75420e'}}>
                   {author.bio}
                 </p>
               </div>
@@ -203,10 +204,10 @@ export default function AuthorDetail() {
         <div>
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
-              <BookOpen className="w-7 h-7 text-orange-600" />
+              <BookOpen className="w-7 h-7" style={{color: '#75420e'}} />
               كتب {author.name}
             </h2>
-            <div className="bg-orange-100 text-orange-800 px-4 py-2 rounded-full font-bold">
+            <div className="px-4 py-2 rounded-full font-bold" style={{background: '#e9e5cd', color: '#75420e'}}>
               {authorBooks.length} كتاب
             </div>
           </div>

@@ -567,18 +567,18 @@ export default function Admin() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
+    <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
       {/* Modern Header */}
       <header className="bg-white border-b sticky top-0 z-50 shadow-lg backdrop-blur-sm bg-white/95">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
             {/* Logo & Title */}
             <div className="flex items-center gap-2 sm:gap-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-l from-orange-600 to-amber-600 flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}>
                 <LayoutDashboard className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold" style={{background: 'linear-gradient(to left, #75420e, #553b08)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'}}>
                   لوحة التحكم
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-500 hidden sm:block">إدارة محتوى مكتبة فهارس</p>
@@ -588,19 +588,19 @@ export default function Admin() {
             {/* Navigation */}
             <nav className="flex items-center gap-1 sm:gap-2">
               <Link to={createPageUrl('Home')}>
-                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 transition-all">
                   <BookOpen className="w-4 h-4" />
                   <span className="hidden lg:inline text-xs sm:text-sm">المكتبة</span>
                 </Button>
               </Link>
               <Link to={createPageUrl('Books')}>
-                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 transition-all">
                   <Search className="w-4 h-4" />
                   <span className="hidden lg:inline text-xs sm:text-sm">تصفح الكتب</span>
                 </Button>
               </Link>
               <Link to={createPageUrl('AuthorsPublishers')}>
-                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 hover:bg-orange-50 hover:text-orange-600 transition-all">
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 transition-all">
                   <Settings className="w-4 h-4" />
                   <span className="hidden xl:inline text-xs sm:text-sm">المؤلفين والناشرين</span>
                 </Button>
@@ -611,9 +611,9 @@ export default function Admin() {
           {/* Stats Bar */}
           <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-100">
             <div className="grid grid-cols-3 gap-2 sm:gap-4">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gradient-to-l from-orange-50 to-amber-50">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg" style={{background: 'linear-gradient(to left, #e9e5cd, #f5f3e8)'}}>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white shadow-sm flex items-center justify-center flex-shrink-0">
-                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600" />
+                  <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" style={{color: '#75420e'}} />
                 </div>
                 <div className="text-center sm:text-right">
                   <p className="text-[10px] sm:text-xs text-gray-600">إجمالي الكتب</p>
@@ -645,16 +645,16 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Statistics Section */}
-        <Card className="mb-6 bg-gradient-to-l from-amber-50 to-orange-50 border-orange-200">
+        <Card className="mb-6" style={{background: 'linear-gradient(to left, #e9e5cd, #f5f3e8)', borderColor: '#e9e5cd'}}>
           <CardContent className="p-6">
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-orange-600" />
+              <BarChart3 className="w-5 h-5" style={{color: '#75420e'}} />
               <h2 className="text-xl font-bold text-gray-900">إحصائيات المنصة</h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="bg-white rounded-lg p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-2">
-                  <BookOpen className="w-5 h-5 text-orange-600" />
+                  <BookOpen className="w-5 h-5" style={{color: '#75420e'}} />
                   <p className="text-sm text-gray-600">الكتب</p>
                 </div>
                 <p className="text-2xl font-bold text-gray-900">{books.length}</p>
@@ -794,7 +794,8 @@ export default function Admin() {
               <Button
                 onClick={() => setShowForm(true)}
                 size="sm"
-                className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs sm:text-sm"
+                className="text-xs sm:text-sm text-white"
+                style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}
               >
                 <Plus className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
                 <span className="hidden sm:inline">إضافة كتاب جديد</span>
@@ -1445,7 +1446,7 @@ export default function Admin() {
                 <Button type="button" variant="outline" onClick={resetForm}>
                   إلغاء
                 </Button>
-                <Button type="submit" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
+                <Button type="submit" className="text-white" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}>
                   {editingBook ? 'تحديث الكتاب' : 'إضافة الكتاب'}
                 </Button>
               </div>

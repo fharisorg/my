@@ -89,7 +89,7 @@ export default function BookDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
+    <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
       <ModernHeader />
 
       <div className="max-w-5xl mx-auto px-4 py-12">
@@ -140,7 +140,7 @@ export default function BookDetail() {
 
                 {/* Category */}
                 <div className="mb-6">
-                  <span className="inline-block bg-gradient-to-l from-orange-100 to-amber-100 text-orange-800 px-4 py-2 rounded-full text-sm font-semibold">
+                  <span className="inline-block px-4 py-2 rounded-full text-sm font-semibold" style={{background: 'linear-gradient(to left, #e9e5cd, #f5f3e8)', color: '#75420e'}}>
                     {book.category}
                   </span>
                 </div>
@@ -225,7 +225,7 @@ export default function BookDetail() {
                 {book.summary && (
                   <div className="mb-6">
                     <h3 className="text-lg font-bold text-gray-900 mb-2">ملخص سريع</h3>
-                    <p className="text-gray-700 leading-relaxed bg-amber-50 p-4 rounded-lg border-r-4 border-amber-400 text-sm">
+                    <p className="text-gray-700 leading-relaxed p-4 rounded-lg border-r-4 text-sm" style={{background: '#e9e5cd', borderColor: '#75420e'}}>
                       {book.summary}
                     </p>
                   </div>
@@ -235,7 +235,7 @@ export default function BookDetail() {
                 {book.description && (
                   <div className="mb-6">
                     <h2 className="text-2xl font-bold text-gray-900 mb-3">عن الكتاب</h2>
-                    <p className="text-gray-700 leading-relaxed bg-gray-50 p-6 rounded-lg border-r-4 border-orange-500">
+                    <p className="text-gray-700 leading-relaxed bg-gray-50 p-6 rounded-lg border-r-4" style={{borderColor: '#75420e'}}>
                       {book.description}
                     </p>
                   </div>
@@ -243,7 +243,7 @@ export default function BookDetail() {
 
                 {/* Actions */}
                 <div className="flex gap-3 flex-wrap">
-                  <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-lg px-8 py-6">
+                  <Button className="text-lg px-8 py-6 text-white" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}>
                     اقرأ الآن
                   </Button>
                   <SocialShare 
@@ -307,7 +307,7 @@ export default function BookDetail() {
                               <Button variant="outline" onClick={() => setShowAddToList(false)}>
                                 إلغاء
                               </Button>
-                              <Button onClick={handleAddToList} className="bg-gradient-to-l from-orange-600 to-amber-600">
+                              <Button onClick={handleAddToList} className="text-white" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}>
                                 إضافة
                               </Button>
                             </div>

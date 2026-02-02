@@ -29,11 +29,11 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
+    <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
       <ModernHeader />
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-l from-orange-100 to-amber-100 py-8 sm:py-12">
+      <section style={{background: 'linear-gradient(to left, #e9e5cd, #f5f3e8)'}} className="py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-6 sm:mb-8">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">الكتب</h1>
@@ -95,7 +95,7 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {categories.map((category) => (
               <Link key={category} to={createPageUrl(`Books?category=${encodeURIComponent(category)}`)}>
-                <Card className="hover:shadow-lg transition-all hover:scale-105 cursor-pointer bg-gradient-to-br from-white to-orange-50">
+                <Card className="hover:shadow-lg transition-all hover:scale-105 cursor-pointer" style={{background: 'linear-gradient(to bottom right, #ffffff, #e9e5cd)'}}>
                   <CardContent className="p-4 sm:p-6 text-center">
                     <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-gray-900">{category}</h3>
                   </CardContent>
@@ -159,7 +159,7 @@ export default function Home() {
       <footer className="bg-white border-t mt-12 sm:mt-16 md:mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="text-center text-gray-600">
-            <p className="font-semibold text-lg sm:text-xl mb-2 bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
+            <p className="font-semibold text-lg sm:text-xl mb-2" style={{background: 'linear-gradient(to left, #75420e, #553b08)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'}}>
               فهارس
             </p>
             <p className="text-xs sm:text-sm">مكتبة الكتب الإلكترونية العربية</p>
