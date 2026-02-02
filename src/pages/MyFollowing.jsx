@@ -6,10 +6,14 @@ import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, BookOpen, User, Building2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ArrowRight, BookOpen, User, Building2, Filter, Calendar } from 'lucide-react';
 
 export default function MyFollowing() {
   const [activeTab, setActiveTab] = useState('books');
+  const [selectedAuthor, setSelectedAuthor] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [sortBy, setSortBy] = useState('newest');
 
   const { data: user } = useQuery({
     queryKey: ['user'],
@@ -54,10 +58,37 @@ export default function MyFollowing() {
     book.publisher_id && followedPublisherIds.includes(book.publisher_id)
   );
 
-  const allFollowedBooks = [...new Set([...booksFromFollowedAuthors, ...booksFromFollowedPublishers])];
+  let allFollowedBooks = [...new Set([...booksFromFollowedAuthors, ...booksFromFollowedPublishers])];
+
+  // Apply filters
+  if (selectedAuthor !== 'all') {
+    allFollowedBooks = allFollowedBooks.filter(book => book.author_id === selectedAuthor);
+  }
+
+  if (selectedCategory !== 'all') {
+    allFollowedBooks = allFollowedBooks.filter(book => book.category === selectedCategory);
+  }
+
+  // Apply sorting
+  allFollowedBooks.sort((a, b) => {
+    switch (sortBy) {
+      case 'newest':
+        return new Date(b.created_date) - new Date(a.created_date);
+      case 'oldest':
+        return new Date(a.created_date) - new Date(b.created_date);
+      case 'rating':
+        return (b.rating || 0) - (a.rating || 0);
+      case 'title':
+        return a.title.localeCompare(b.title, 'ar');
+      default:
+        return 0;
+    }
+  });
 
   const followedAuthors = authors.filter(a => followedAuthorIds.includes(a.id));
   const followedPublishers = publishers.filter(p => followedPublisherIds.includes(p.id));
+
+  const categories = [...new Set(allFollowedBooks.map(b => b.category).filter(Boolean))];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
@@ -103,42 +134,147 @@ export default function MyFollowing() {
 
           {/* Books Tab */}
           <TabsContent value="books">
+            {/* Filters and Sorting */}
+            <Card className="mb-6">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Filter className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-semibold text-gray-700">الفلاتر والترتيب</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-xs text-gray-600 mb-1 block">المؤلف</label>
+                    <Select value={selectedAuthor} onValueChange={setSelectedAuthor}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="جميع المؤلفين" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">جميع المؤلفين</SelectItem>
+                        {followedAuthors.map((author) => (
+                          <SelectItem key={author.id} value={author.id}>
+                            {author.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-gray-600 mb-1 block">التصنيف</label>
+                    <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="جميع التصنيفات" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">جميع التصنيفات</SelectItem>
+                        {categories.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {category}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-gray-600 mb-1 block">الترتيب</label>
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="newest">الأحدث أولاً</SelectItem>
+                        <SelectItem value="oldest">الأقدم أولاً</SelectItem>
+                        <SelectItem value="rating">الأعلى تقييماً</SelectItem>
+                        <SelectItem value="title">الترتيب أبجدياً</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {(selectedAuthor !== 'all' || selectedCategory !== 'all') && (
+                  <div className="mt-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedAuthor('all');
+                        setSelectedCategory('all');
+                      }}
+                      className="text-xs"
+                    >
+                      مسح الفلاتر
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {allFollowedBooks.length === 0 ? (
               <div className="text-center py-20">
                 <BookOpen className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                <p className="text-gray-500 text-xl mb-4">لا توجد كتب من متابعاتك</p>
-                <p className="text-gray-400">ابدأ بمتابعة مؤلفين وناشرين لترى إصداراتهم هنا</p>
+                <p className="text-gray-500 text-xl mb-4">
+                  {(selectedAuthor !== 'all' || selectedCategory !== 'all') 
+                    ? 'لا توجد نتائج بهذه الفلاتر' 
+                    : 'لا توجد كتب من متابعاتك'}
+                </p>
+                {(selectedAuthor === 'all' && selectedCategory === 'all') && (
+                  <p className="text-gray-400">ابدأ بمتابعة مؤلفين وناشرين لترى إصداراتهم هنا</p>
+                )}
               </div>
             ) : (
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-sm text-gray-600">
+                  {allFollowedBooks.length} كتاب
+                </p>
+                <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <Calendar className="w-4 h-4" />
+                  <span>محدث باستمرار</span>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6">
-                {allFollowedBooks.map((book) => (
-                  <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
-                    <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full">
-                      <CardContent className="p-0">
-                        <img
-                          src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
-                          alt={book.title}
-                          className="w-full aspect-[2/3] object-cover rounded-t-lg"
-                        />
-                        <div className="p-3">
-                          <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
-                            {book.title}
-                          </h3>
-                          <p className="text-xs text-gray-600">{book.author_name}</p>
-                          {book.publication_year && (
-                            <p className="text-xs text-gray-500 mt-1">{book.publication_year}</p>
-                          )}
-                          {book.rating && (
-                            <div className="flex items-center gap-1 mt-2">
-                              <span className="text-yellow-500 text-xs">★</span>
-                              <span className="text-xs font-semibold">{book.rating}</span>
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
+                {allFollowedBooks.map((book) => {
+                  const bookAuthor = authors.find(a => a.id === book.author_id);
+                  const isNewBook = new Date(book.created_date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+                  
+                  return (
+                    <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
+                      <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full relative">
+                        {isNewBook && (
+                          <div className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full z-10">
+                            جديد
+                          </div>
+                        )}
+                        <CardContent className="p-0">
+                          <img
+                            src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                            alt={book.title}
+                            className="w-full aspect-[2/3] object-cover rounded-t-lg"
+                          />
+                          <div className="p-3">
+                            <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
+                              {book.title}
+                            </h3>
+                            <p className="text-xs text-gray-600 mb-1">{book.author_name}</p>
+                            {book.category && (
+                              <p className="text-xs text-orange-600 mb-1">{book.category}</p>
+                            )}
+                            {book.publication_year && (
+                              <p className="text-xs text-gray-500">{book.publication_year}</p>
+                            )}
+                            {book.rating && (
+                              <div className="flex items-center gap-1 mt-2">
+                                <span className="text-yellow-500 text-xs">★</span>
+                                <span className="text-xs font-semibold">{book.rating}</span>
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </TabsContent>
