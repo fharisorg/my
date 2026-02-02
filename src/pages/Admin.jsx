@@ -485,6 +485,34 @@ export default function Admin() {
     }
   };
 
+  const handleMergeAuthors = async () => {
+    if (!confirm('هل تريد دمج المؤلفين المكررين حسب الاسم؟\n\nسيتم الاحتفاظ بأقدم نسخة وتحديث جميع الكتب المرتبطة.')) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري البحث عن المؤلفين المكررين...', progress: 20 });
+
+    try {
+      setProcessingStatus({ message: 'جاري دمج المؤلفين...', progress: 50 });
+      const response = await base44.functions.invoke('mergeAuthorsByName');
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم دمج المؤلفين بنجاح');
+      
+      queryClient.invalidateQueries({ queryKey: ['authors'] });
+      queryClient.invalidateQueries({ queryKey: ['books'] });
+      queryClient.invalidateQueries({ queryKey: ['authorFollows'] });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل دمج المؤلفين: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
   const handleCleanupTempFiles = async () => {
     if (!confirm('هل تريد حذف جميع الملفات المؤقتة القديمة؟')) {
       return;
@@ -908,6 +936,16 @@ export default function Admin() {
                   >
                     <Building className="w-3 h-3 ml-1" />
                     استيراد الناشرين
+                  </Button>
+                  <Button
+                    onClick={handleMergeAuthors}
+                    variant="outline"
+                    size="sm"
+                    disabled={processingTask}
+                    className="border-indigo-600 text-indigo-600 hover:bg-indigo-50 text-xs"
+                  >
+                    <Users className="w-3 h-3 ml-1" />
+                    دمج المؤلفين
                   </Button>
                 </div>
               </CardContent>
