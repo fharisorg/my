@@ -11,7 +11,19 @@ Deno.serve(async (req) => {
         }
 
         // قراءة جميع الكتب من Test
-        const testBooks = await base44.asServiceRole.entities.Book.filter({}, '-created_date', 10000, 0, 'dev');
+        let allBooks = [];
+        let skip = 0;
+        const limit = 1000;
+        
+        while (true) {
+            const batch = await base44.asServiceRole.entities.Book.filter({}, '-created_date', limit, skip, 'dev');
+            if (!batch || batch.length === 0) break;
+            allBooks = allBooks.concat(batch);
+            if (batch.length < limit) break;
+            skip += limit;
+        }
+        
+        const testBooks = allBooks;
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
