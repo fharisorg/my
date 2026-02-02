@@ -1,15 +1,22 @@
 import React from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, MapPin, Calendar, BookOpen, Edit } from 'lucide-react';
+import { ArrowRight, MapPin, Calendar, BookOpen, Edit, UserPlus, UserCheck } from 'lucide-react';
 
 export default function AuthorDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const authorId = urlParams.get('id');
+  const queryClient = useQueryClient();
+
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: () => base44.auth.me(),
+  });
 
   const { data: authors = [] } = useQuery({
     queryKey: ['authors'],
@@ -21,8 +28,45 @@ export default function AuthorDetail() {
     queryFn: () => base44.entities.Book.list(),
   });
 
+  const { data: follows = [] } = useQuery({
+    queryKey: ['authorFollows', authorId],
+    queryFn: () => base44.entities.AuthorFollow.filter({ author_id: authorId }),
+  });
+
+  const followMutation = useMutation({
+    mutationFn: (data) => base44.entities.AuthorFollow.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['authorFollows', authorId] });
+      toast.success('تمت المتابعة بنجاح');
+    },
+  });
+
+  const unfollowMutation = useMutation({
+    mutationFn: (id) => base44.entities.AuthorFollow.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['authorFollows', authorId] });
+      toast.success('تم إلغاء المتابعة');
+    },
+  });
+
   const author = authors.find(a => a.id === authorId);
   const authorBooks = books.filter(b => b.author_id === authorId);
+  const isFollowing = follows.find(f => f.follower_email === user?.email);
+
+  const handleFollowToggle = () => {
+    if (!user) {
+      toast.error('يجب تسجيل الدخول أولاً');
+      return;
+    }
+    if (isFollowing) {
+      unfollowMutation.mutate(isFollowing.id);
+    } else {
+      followMutation.mutate({
+        author_id: authorId,
+        follower_email: user.email,
+      });
+    }
+  };
 
   if (!author) {
     return (
@@ -101,7 +145,24 @@ export default function AuthorDetail() {
                   </div>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-4 flex gap-3">
+                  <Button
+                    onClick={handleFollowToggle}
+                    variant={isFollowing ? "outline" : "default"}
+                    className={!isFollowing && "bg-gradient-to-l from-orange-600 to-amber-600"}
+                  >
+                    {isFollowing ? (
+                      <>
+                        <UserCheck className="w-4 h-4 ml-2" />
+                        تمت المتابعة
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-4 h-4 ml-2" />
+                        متابعة
+                      </>
+                    )}
+                  </Button>
                   <Link to={createPageUrl(`SuggestEdit?type=Author&id=${authorId}`)}>
                     <Button variant="outline" size="sm">
                       <Edit className="w-4 h-4 ml-2" />
@@ -109,6 +170,12 @@ export default function AuthorDetail() {
                     </Button>
                   </Link>
                 </div>
+
+                {follows.length > 0 && (
+                  <div className="mt-4 text-sm text-gray-600">
+                    {follows.length} متابع
+                  </div>
+                )}
 
                 {author.bio && (
                   <div>
