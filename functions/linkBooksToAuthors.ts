@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
         let updatedCount = 0;
         let notFoundCount = 0;
         let alreadyLinkedCount = 0;
-        const batchSize = 100;
+        const batchSize = 30;
         const results = [];
 
         for (let i = 0; i < allBooks.length; i += batchSize) {
