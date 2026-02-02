@@ -17,6 +17,9 @@ import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export default function Admin() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const editBookId = urlParams.get('editBook');
+  
   const [showForm, setShowForm] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,6 +83,16 @@ export default function Admin() {
     queryKey: ['authorFollows'],
     queryFn: () => base44.entities.AuthorFollow.list(),
   });
+
+  // Auto-open edit form if editBook parameter is in URL
+  React.useEffect(() => {
+    if (editBookId && books.length > 0 && !editingBook) {
+      const bookToEdit = books.find(b => b.id === editBookId);
+      if (bookToEdit) {
+        handleEdit(bookToEdit);
+      }
+    }
+  }, [editBookId, books]);
 
   const { data: publisherFollows = [] } = useQuery({
     queryKey: ['publisherFollows'],

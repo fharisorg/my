@@ -55,12 +55,12 @@ import Books from './pages/Books';
 import FollowedLists from './pages/FollowedLists';
 import Home from './pages/Home';
 import ListDetail from './pages/ListDetail';
+import MyFollowing from './pages/MyFollowing';
 import MyLists from './pages/MyLists';
 import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
-import SuggestEdit from './pages/SuggestEdit';
 import ReviewSuggestions from './pages/ReviewSuggestions';
-import MyFollowing from './pages/MyFollowing';
+import SuggestEdit from './pages/SuggestEdit';
 
 
 export const PAGES = {
@@ -72,12 +72,12 @@ export const PAGES = {
     "FollowedLists": FollowedLists,
     "Home": Home,
     "ListDetail": ListDetail,
+    "MyFollowing": MyFollowing,
     "MyLists": MyLists,
     "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
-    "SuggestEdit": SuggestEdit,
     "ReviewSuggestions": ReviewSuggestions,
-    "MyFollowing": MyFollowing,
+    "SuggestEdit": SuggestEdit,
 }
 
 export const pagesConfig = {
