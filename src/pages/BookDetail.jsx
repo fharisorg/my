@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Headphones, Star, BookmarkPlus } from 'lucide-react';
+import { Headphones, Star, BookmarkPlus, FileText, Hash, Tag, Calendar, BookOpen } from 'lucide-react';
 import BookReviews from '../components/books/BookReviews';
 import BookDiscussions from '../components/books/BookDiscussions';
 import SocialShare from '../components/books/SocialShare';
@@ -145,6 +145,46 @@ export default function BookDetail() {
                   </span>
                 </div>
 
+                {/* Book Info Grid */}
+                <div className="mb-6 grid grid-cols-2 gap-4">
+                  {book.isbn && (
+                    <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
+                      <Hash className="w-5 h-5 text-gray-600 mt-0.5" />
+                      <div>
+                        <p className="text-xs text-gray-500 mb-0.5">ISBN</p>
+                        <p className="text-sm font-medium text-gray-900">{book.isbn}</p>
+                      </div>
+                    </div>
+                  )}
+                  {book.publication_year && (
+                    <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
+                      <Calendar className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <div>
+                        <p className="text-xs text-gray-500 mb-0.5">سنة النشر</p>
+                        <p className="text-sm font-medium text-gray-900">{book.publication_year}</p>
+                      </div>
+                    </div>
+                  )}
+                  {book.pages && (
+                    <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
+                      <BookOpen className="w-5 h-5 text-green-600 mt-0.5" />
+                      <div>
+                        <p className="text-xs text-gray-500 mb-0.5">عدد الصفحات</p>
+                        <p className="text-sm font-medium text-gray-900">{book.pages}</p>
+                      </div>
+                    </div>
+                  )}
+                  {book.reviews_count > 0 && (
+                    <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
+                      <FileText className="w-5 h-5 text-purple-600 mt-0.5" />
+                      <div>
+                        <p className="text-xs text-gray-500 mb-0.5">المراجعات</p>
+                        <p className="text-sm font-medium text-gray-900">{book.reviews_count}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Publisher */}
                 {(book.publisher_id || book.publisher_name) && (
                   <div className="mb-6">
@@ -158,6 +198,36 @@ export default function BookDetail() {
                     ) : (
                       <p className="text-lg font-semibold text-gray-800">{book.publisher_name}</p>
                     )}
+                  </div>
+                )}
+
+                {/* Tags */}
+                {book.tags && book.tags.length > 0 && (
+                  <div className="mb-6">
+                    <h3 className="text-sm text-gray-500 mb-2 flex items-center gap-1">
+                      <Tag className="w-4 h-4" />
+                      الوسوم
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {book.tags.map((tag, index) => (
+                        <span
+                          key={index}
+                          className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-medium"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Summary */}
+                {book.summary && (
+                  <div className="mb-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">ملخص سريع</h3>
+                    <p className="text-gray-700 leading-relaxed bg-amber-50 p-4 rounded-lg border-r-4 border-amber-400 text-sm">
+                      {book.summary}
+                    </p>
                   </div>
                 )}
 
