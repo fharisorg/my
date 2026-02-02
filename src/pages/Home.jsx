@@ -3,14 +3,13 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, Headphones } from 'lucide-react';
+import { Headphones } from 'lucide-react';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import GlobalSearch from '@/components/search/GlobalSearch';
 
 export default function Home() {
-  const [searchQuery, setSearchQuery] = useState('');
 
   const { data: books = [], isLoading } = useQuery({
     queryKey: ['books'],
@@ -30,11 +29,6 @@ export default function Home() {
     'السيرة الذاتية والمذكرات'
   ];
 
-  const filteredBooks = books.filter(book =>
-    book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    book.author.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
       {/* Header */}
@@ -51,18 +45,7 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
-            <div className="flex-1 sm:max-w-2xl">
-              <div className="relative">
-                <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
-                <Input
-                  type="text"
-                  placeholder="عنوان الكتاب أو المؤلف"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pr-10 text-right text-sm sm:text-base"
-                />
-              </div>
-            </div>
+            <GlobalSearch />
             <div className="hidden sm:flex gap-1 lg:gap-2 flex-wrap items-center">
               <Link to={createPageUrl('Books')}>
                 <Button variant="ghost" size="sm" className="text-xs lg:text-sm">الكتب</Button>
@@ -180,7 +163,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 md:gap-6">
-              {filteredBooks.slice(0, 12).map((book) => (
+              {books.slice(0, 12).map((book) => (
                 <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
                   <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full">
                     <CardContent className="p-0">
