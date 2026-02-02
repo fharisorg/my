@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
-import { Menu, X, BookOpen, List, Users, Globe, Bell } from 'lucide-react';
+import { Menu, X, BookOpen, List, Users, Globe, Bell, Building } from 'lucide-react';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import NotificationBell from '@/components/notifications/NotificationBell';
 
@@ -11,6 +11,8 @@ export default function ModernHeader() {
 
   const navLinks = [
     { name: 'الكتب', path: 'Books', icon: BookOpen },
+    { name: 'المؤلفون', path: 'Authors', icon: Users },
+    { name: 'الناشرون', path: 'Publishers', icon: Building },
     { name: 'قوائمي', path: 'MyLists', icon: List },
     { name: 'متابعاتي', path: 'MyFollowing', icon: Users },
     { name: 'القوائم العامة', path: 'PublicLists', icon: Globe },
