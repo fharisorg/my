@@ -276,7 +276,8 @@ export default function MyFollowing() {
                     </Link>
                   );
                 })}
-              </div>
+                </div>
+              </>
             )}
           </TabsContent>
 
