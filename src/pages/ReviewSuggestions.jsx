@@ -176,7 +176,7 @@ export default function ReviewSuggestions() {
           <div className="flex items-center justify-between">
             <Link to={createPageUrl('Home')}>
               <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer">
-                أبجد
+                فهارس
               </div>
             </Link>
             <Link to={createPageUrl('Admin')}>

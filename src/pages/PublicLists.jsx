@@ -68,7 +68,7 @@ export default function PublicLists() {
           <div className="flex items-center justify-between gap-4">
             <Link to={createPageUrl('Home')}>
               <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer">
-                أبجد
+                فهارس
               </div>
             </Link>
             <div className="flex-1 max-w-2xl">
