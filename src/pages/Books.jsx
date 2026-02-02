@@ -6,11 +6,14 @@ import { createPageUrl } from '@/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, ArrowRight, SlidersHorizontal, Headphones } from 'lucide-react';
+import { Search, ArrowRight, SlidersHorizontal, Grid3x3, List } from 'lucide-react';
 import AdvancedSearch from '@/components/books/AdvancedSearch';
+import BookCard from '@/components/books/BookCard';
+import BookListItem from '@/components/books/BookListItem';
 
 export default function Books() {
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
   const [searchFilters, setSearchFilters] = useState({
     title: '',
     author: '',
@@ -148,18 +151,38 @@ export default function Books() {
           <div className="lg:col-span-3">
             {/* Results Count and Active Filters */}
             <div className="mb-6">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
                 <h2 className="text-2xl font-bold text-gray-900">
                   {filteredBooks.length} كتاب
                 </h2>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                    <Button
+                      variant={viewMode === 'grid' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setViewMode('grid')}
+                      className={viewMode === 'grid' ? 'bg-orange-600 hover:bg-orange-700' : ''}
+                    >
+                      <Grid3x3 className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant={viewMode === 'list' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setViewMode('list')}
+                      className={viewMode === 'list' ? 'bg-orange-600 hover:bg-orange-700' : ''}
+                    >
+                      <List className="w-4 h-4" />
+                    </Button>
+                  </div>
                 {(searchFilters.title || searchFilters.author || searchFilters.isbn || searchFilters.publisher || 
                   searchFilters.tags || searchFilters.category !== 'all' || searchFilters.year !== 'all' || 
                   searchFilters.minRating !== 'all' || searchFilters.audioOnly || searchFilters.featuredOnly) && (
                   <Button variant="ghost" size="sm" onClick={clearFilters}>
-                    مسح جميع الفلاتر
+                    مسح الفلاتر
                   </Button>
                 )}
-              </div>
+                </div>
+                </div>
 
               {/* Active Filters Display */}
               <div className="flex flex-wrap gap-2">
@@ -212,12 +235,26 @@ export default function Books() {
             </div>
 
             {isLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {[...Array(12)].map((_, i) => (
+              <div className={viewMode === 'grid' ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6' : 'space-y-4'}>
+                {[...Array(viewMode === 'grid' ? 12 : 6)].map((_, i) => (
                   <div key={i} className="animate-pulse">
-                    <div className="w-full aspect-[2/3] bg-gray-200 rounded-lg mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                    {viewMode === 'grid' ? (
+                      <>
+                        <div className="w-full aspect-[2/3] bg-gray-200 rounded-lg mb-2"></div>
+                        <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                      </>
+                    ) : (
+                      <div className="flex gap-4 p-4 bg-white rounded-lg">
+                        <div className="w-24 h-36 bg-gray-200 rounded"></div>
+                        <div className="flex-1 space-y-3">
+                          <div className="h-5 bg-gray-200 rounded w-3/4"></div>
+                          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                          <div className="h-3 bg-gray-200 rounded"></div>
+                          <div className="h-3 bg-gray-200 rounded w-5/6"></div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -227,48 +264,16 @@ export default function Books() {
                 <p className="text-gray-500 text-xl mb-2">لم يتم العثور على كتب</p>
                 <p className="text-gray-400">جرب تغيير معايير البحث</p>
               </div>
-            ) : (
+            ) : viewMode === 'grid' ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {filteredBooks.map((book) => (
-                  <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
-                    <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full relative group">
-                      <CardContent className="p-0">
-                        {book.audio_available && (
-                          <div className="absolute top-2 right-2 bg-orange-600 text-white px-2 py-1 rounded-full text-xs flex items-center gap-1 z-10">
-                            <Headphones className="w-3 h-3" />
-                            صوتي
-                          </div>
-                        )}
-                        {book.is_featured && (
-                          <div className="absolute top-2 left-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-bold z-10">
-                            ⭐
-                          </div>
-                        )}
-                        <img
-                          src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
-                          alt={book.title}
-                          className="w-full aspect-[2/3] object-cover rounded-t-lg"
-                        />
-                        <div className="p-3">
-                          <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
-                            {book.title}
-                          </h3>
-                          <p className="text-xs text-gray-600 mb-2">{book.author}</p>
-                          <div className="flex items-center justify-between">
-                            {book.rating && (
-                              <div className="flex items-center gap-1">
-                                <span className="text-yellow-500 text-xs">★</span>
-                                <span className="text-xs font-semibold">{book.rating}</span>
-                              </div>
-                            )}
-                            {book.publication_year && (
-                              <span className="text-xs text-gray-400">{book.publication_year}</span>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
+                  <BookCard key={book.id} book={book} />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredBooks.map((book) => (
+                  <BookListItem key={book.id} book={book} />
                 ))}
               </div>
             )}
