@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Pencil, Trash2, ArrowRight, User, Building2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, User, Building2, BookOpen, TrendingUp, Globe } from 'lucide-react';
 import { toast } from 'sonner';
+import ModernHeader from '../components/layout/ModernHeader';
 
 export default function AuthorsPublishers() {
   const [activeTab, setActiveTab] = useState('authors');
@@ -52,6 +53,35 @@ export default function AuthorsPublishers() {
     queryKey: ['publishers'],
     queryFn: () => base44.entities.Publisher.list('-created_date', 100),
   });
+
+  const { data: books = [] } = useQuery({
+    queryKey: ['books'],
+    queryFn: () => base44.entities.Book.list(),
+  });
+
+  const { data: authorFollows = [] } = useQuery({
+    queryKey: ['authorFollows'],
+    queryFn: () => base44.entities.AuthorFollow.list(),
+  });
+
+  const { data: publisherFollows = [] } = useQuery({
+    queryKey: ['publisherFollows'],
+    queryFn: () => base44.entities.PublisherFollow.list(),
+  });
+
+  // Calculate stats for each author
+  const getAuthorStats = (authorId) => {
+    const bookCount = books.filter(book => book.author_id === authorId).length;
+    const followerCount = authorFollows.filter(follow => follow.author_id === authorId).length;
+    return { bookCount, followerCount };
+  };
+
+  // Calculate stats for each publisher
+  const getPublisherStats = (publisherId) => {
+    const bookCount = books.filter(book => book.publisher_id === publisherId).length;
+    const followerCount = publisherFollows.filter(follow => follow.publisher_id === publisherId).length;
+    return { bookCount, followerCount };
+  };
 
   // Author Mutations
   const createAuthorMutation = useMutation({
@@ -208,37 +238,26 @@ export default function AuthorsPublishers() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
-            <div>
-              <h1 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
-                إدارة المؤلفين والناشرين
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">إضافة وتحرير المؤلفين ودور النشر</p>
-            </div>
-            <Link to={createPageUrl('Admin')}>
-              <Button variant="ghost" size="sm">
-                <ArrowRight className="w-4 h-4 ml-1 sm:ml-2" />
-                <span className="hidden sm:inline">العودة لإدارة الكتب</span>
-                <span className="sm:hidden">العودة</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <ModernHeader />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Page Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent mb-2">
+            المؤلفون والناشرون
+          </h1>
+          <p className="text-gray-600">استعرض وأضف المؤلفين ودور النشر</p>
+        </div>
+
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6 sm:mb-8">
-            <TabsTrigger value="authors" className="gap-2">
-              <User className="w-4 h-4" />
-              المؤلفين ({authors.length})
+          <TabsList className="grid w-full grid-cols-2 mb-6 sm:mb-8 h-14">
+            <TabsTrigger value="authors" className="gap-2 text-base">
+              <User className="w-5 h-5" />
+              المؤلفون ({authors.length})
             </TabsTrigger>
-            <TabsTrigger value="publishers" className="gap-2">
-              <Building2 className="w-4 h-4" />
-              الناشرين ({publishers.length})
+            <TabsTrigger value="publishers" className="gap-2 text-base">
+              <Building2 className="w-5 h-5" />
+              الناشرون ({publishers.length})
             </TabsTrigger>
           </TabsList>
 
@@ -264,49 +283,78 @@ export default function AuthorsPublishers() {
                   <p className="text-gray-500">لا يوجد مؤلفين حالياً</p>
                 </div>
               ) : (
-                authors.map((author) => (
-                  <Card key={author.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        {author.photo ? (
-                          <img src={author.photo} alt={author.name} className="w-16 h-16 rounded-full object-cover shadow" />
-                        ) : (
-                          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-orange-200 to-amber-200 flex items-center justify-center">
-                            <User className="w-8 h-8 text-orange-600" />
+                authors.map((author) => {
+                  const stats = getAuthorStats(author.id);
+                  return (
+                    <Card key={author.id} className="hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start gap-4">
+                          <Link to={createPageUrl(`AuthorDetail?id=${author.id}`)} className="flex-shrink-0">
+                            {author.photo ? (
+                              <img src={author.photo} alt={author.name} className="w-20 h-20 rounded-full object-cover shadow-lg ring-2 ring-orange-100 group-hover:ring-orange-300 transition-all" />
+                            ) : (
+                              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all">
+                                <User className="w-10 h-10 text-white" />
+                              </div>
+                            )}
+                          </Link>
+                          <div className="flex-1 min-w-0">
+                            <Link to={createPageUrl(`AuthorDetail?id=${author.id}`)}>
+                              <CardTitle className="text-xl mb-1 hover:text-orange-600 transition-colors">{author.name}</CardTitle>
+                            </Link>
+                            {author.nationality && (
+                              <p className="text-sm text-gray-600 flex items-center gap-1 mb-1">
+                                <Globe className="w-3 h-3" />
+                                {author.nationality}
+                              </p>
+                            )}
+                            {author.birth_year && (
+                              <p className="text-xs text-gray-500">مواليد {author.birth_year}</p>
+                            )}
                           </div>
-                        )}
-                        <div className="flex-1">
-                          <CardTitle className="text-lg mb-1">{author.name}</CardTitle>
-                          {author.nationality && (
-                            <p className="text-sm text-gray-600">{author.nationality}</p>
-                          )}
-                          {author.birth_year && (
-                            <p className="text-xs text-gray-500">مواليد {author.birth_year}</p>
-                          )}
                         </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      {author.bio && (
-                        <p className="text-sm text-gray-700 mb-4 line-clamp-3">{author.bio}</p>
-                      )}
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleEditAuthor(author)} className="flex-1">
-                          <Pencil className="w-4 h-4 ml-1" />
-                          تعديل
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => handleDeleteAuthor(author.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {author.bio && (
+                          <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed">{author.bio}</p>
+                        )}
+                        
+                        {/* Stats */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-3 text-center">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <BookOpen className="w-4 h-4 text-orange-600" />
+                            </div>
+                            <p className="text-xl font-bold text-gray-900">{stats.bookCount}</p>
+                            <p className="text-xs text-gray-600">كتاب</p>
+                          </div>
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 text-center">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <TrendingUp className="w-4 h-4 text-blue-600" />
+                            </div>
+                            <p className="text-xl font-bold text-gray-900">{stats.followerCount}</p>
+                            <p className="text-xs text-gray-600">متابع</p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2 pt-2 border-t">
+                          <Button variant="outline" size="sm" onClick={() => handleEditAuthor(author)} className="flex-1 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-300">
+                            <Pencil className="w-4 h-4 ml-1" />
+                            تعديل
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => handleDeleteAuthor(author.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-300"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })
               )}
             </div>
           </TabsContent>
@@ -333,54 +381,84 @@ export default function AuthorsPublishers() {
                   <p className="text-gray-500">لا يوجد ناشرين حالياً</p>
                 </div>
               ) : (
-                publishers.map((publisher) => (
-                  <Card key={publisher.id} className="hover:shadow-lg transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        {publisher.logo ? (
-                          <img src={publisher.logo} alt={publisher.name} className="w-16 h-16 rounded-lg object-cover shadow" />
-                        ) : (
-                          <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-blue-200 to-indigo-200 flex items-center justify-center">
-                            <Building2 className="w-8 h-8 text-blue-600" />
+                publishers.map((publisher) => {
+                  const stats = getPublisherStats(publisher.id);
+                  return (
+                    <Card key={publisher.id} className="hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start gap-4">
+                          <Link to={createPageUrl(`PublisherDetail?id=${publisher.id}`)} className="flex-shrink-0">
+                            {publisher.logo ? (
+                              <img src={publisher.logo} alt={publisher.name} className="w-20 h-20 rounded-lg object-cover shadow-lg ring-2 ring-blue-100 group-hover:ring-blue-300 transition-all bg-white p-1" />
+                            ) : (
+                              <div className="w-20 h-20 rounded-lg bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all">
+                                <Building2 className="w-10 h-10 text-white" />
+                              </div>
+                            )}
+                          </Link>
+                          <div className="flex-1 min-w-0">
+                            <Link to={createPageUrl(`PublisherDetail?id=${publisher.id}`)}>
+                              <CardTitle className="text-xl mb-1 hover:text-blue-600 transition-colors">{publisher.name}</CardTitle>
+                            </Link>
+                            {publisher.country && (
+                              <p className="text-sm text-gray-600 flex items-center gap-1 mb-1">
+                                <Globe className="w-3 h-3" />
+                                {publisher.country}
+                              </p>
+                            )}
+                            {publisher.founded_year && (
+                              <p className="text-xs text-gray-500">تأسست {publisher.founded_year}</p>
+                            )}
                           </div>
-                        )}
-                        <div className="flex-1">
-                          <CardTitle className="text-lg mb-1">{publisher.name}</CardTitle>
-                          {publisher.country && (
-                            <p className="text-sm text-gray-600">{publisher.country}</p>
-                          )}
-                          {publisher.founded_year && (
-                            <p className="text-xs text-gray-500">تأسست {publisher.founded_year}</p>
-                          )}
                         </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      {publisher.description && (
-                        <p className="text-sm text-gray-700 mb-3 line-clamp-3">{publisher.description}</p>
-                      )}
-                      {publisher.website && (
-                        <a href={publisher.website} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline mb-3 block">
-                          {publisher.website}
-                        </a>
-                      )}
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => handleEditPublisher(publisher)} className="flex-1">
-                          <Pencil className="w-4 h-4 ml-1" />
-                          تعديل
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => handleDeletePublisher(publisher.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {publisher.description && (
+                          <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed">{publisher.description}</p>
+                        )}
+                        {publisher.website && (
+                          <a href={publisher.website} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1 font-medium">
+                            <Globe className="w-3 h-3" />
+                            زيارة الموقع
+                          </a>
+                        )}
+                        
+                        {/* Stats */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 text-center">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <BookOpen className="w-4 h-4 text-blue-600" />
+                            </div>
+                            <p className="text-xl font-bold text-gray-900">{stats.bookCount}</p>
+                            <p className="text-xs text-gray-600">كتاب</p>
+                          </div>
+                          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 text-center">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <TrendingUp className="w-4 h-4 text-green-600" />
+                            </div>
+                            <p className="text-xl font-bold text-gray-900">{stats.followerCount}</p>
+                            <p className="text-xs text-gray-600">متابع</p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2 pt-2 border-t">
+                          <Button variant="outline" size="sm" onClick={() => handleEditPublisher(publisher)} className="flex-1 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300">
+                            <Pencil className="w-4 h-4 ml-1" />
+                            تعديل
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => handleDeletePublisher(publisher.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 hover:border-red-300"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })
               )}
             </div>
           </TabsContent>
