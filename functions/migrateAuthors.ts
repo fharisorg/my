@@ -10,11 +10,12 @@ Deno.serve(async (req) => {
         }
 
         // قراءة جميع الكتب
-        const books = await base44.asServiceRole.entities.Book.list('-created_date', 5000);
+        const booksResponse = await base44.asServiceRole.entities.Book.list('-created_date', 5000);
+        const books = Array.isArray(booksResponse) ? booksResponse : [];
         
-        console.log(`Total books found: ${books?.length || 0}`);
+        console.log(`Total books found: ${books.length}`);
         
-        if (!books || books.length === 0) {
+        if (books.length === 0) {
             return Response.json({ 
                 success: true, 
                 message: 'لا توجد كتب',
@@ -24,11 +25,11 @@ Deno.serve(async (req) => {
 
         // استخراج أسماء المؤلفين الفريدة من author_name
         const authorNamesSet = new Set();
-        books.forEach(book => {
+        for (const book of books) {
             if (book.author_name && book.author_name.trim()) {
                 authorNamesSet.add(book.author_name.trim());
             }
-        });
+        }
 
         const uniqueAuthorNames = Array.from(authorNamesSet);
         console.log(`Found ${uniqueAuthorNames.length} unique authors`);
