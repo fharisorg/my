@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, MapPin, Calendar, BookOpen } from 'lucide-react';
+import { ArrowRight, MapPin, Calendar, BookOpen, Edit } from 'lucide-react';
 
 export default function AuthorDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -99,6 +99,15 @@ export default function AuthorDetail() {
                     <BookOpen className="w-5 h-5 text-green-600" />
                     <span>{authorBooks.length} كتاب</span>
                   </div>
+                </div>
+
+                <div className="mt-4">
+                  <Link to={createPageUrl(`SuggestEdit?type=Author&id=${authorId}`)}>
+                    <Button variant="outline" size="sm">
+                      <Edit className="w-4 h-4 ml-2" />
+                      اقترح تعديل
+                    </Button>
+                  </Link>
                 </div>
 
                 {author.bio && (

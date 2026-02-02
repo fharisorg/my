@@ -540,6 +540,13 @@ export default function Admin() {
                 <span className="hidden sm:inline">إضافة كتاب جديد</span>
                 <span className="sm:hidden">إضافة كتاب</span>
               </Button>
+              <Link to={createPageUrl('ReviewSuggestions')}>
+                <Button variant="outline" size="sm">
+                  <CheckSquare className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+                  <span className="hidden sm:inline">مراجعة الاقتراحات</span>
+                  <span className="sm:hidden">الاقتراحات</span>
+                </Button>
+              </Link>
             </div>
             
             {(exporting || importing) && processingStatus.message && (
