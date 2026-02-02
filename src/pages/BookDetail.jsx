@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowRight, Headphones, Star, BookmarkPlus } from 'lucide-react';
+import { Headphones, Star, BookmarkPlus } from 'lucide-react';
 import BookReviews from '../components/books/BookReviews';
 import BookDiscussions from '../components/books/BookDiscussions';
 import SocialShare from '../components/books/SocialShare';
 import BookSummary from '../components/books/BookSummary';
 import PurchaseLinks from '../components/books/PurchaseLinks';
+import ModernHeader from '../components/layout/ModernHeader';
 import { toast } from 'sonner';
 
 export default function BookDetail() {
@@ -89,24 +90,7 @@ export default function BookDetail() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link to={createPageUrl('Home')}>
-              <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer">
-                فهارس
-              </div>
-            </Link>
-            <Link to={createPageUrl('Books')}>
-              <Button variant="ghost">
-                <ArrowRight className="w-4 h-4 ml-2" />
-                العودة للكتب
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <ModernHeader />
 
       <div className="max-w-5xl mx-auto px-4 py-12">
         <Card className="overflow-hidden shadow-xl">

@@ -6,8 +6,7 @@ import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Headphones } from 'lucide-react';
-import NotificationBell from '@/components/notifications/NotificationBell';
-import GlobalSearch from '@/components/search/GlobalSearch';
+import ModernHeader from '@/components/layout/ModernHeader';
 
 export default function Home() {
 
@@ -31,44 +30,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-            <div className="flex items-center justify-between sm:justify-start gap-3">
-              <div className="text-2xl sm:text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent">
-                فهارس
-              </div>
-              <Link to={createPageUrl('Admin')} className="sm:hidden">
-                <Button size="sm" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700">
-                  إدارة
-                </Button>
-              </Link>
-            </div>
-            <GlobalSearch />
-            <div className="hidden sm:flex gap-1 lg:gap-2 flex-wrap items-center">
-              <Link to={createPageUrl('Books')}>
-                <Button variant="ghost" size="sm" className="text-xs lg:text-sm">الكتب</Button>
-              </Link>
-              <Link to={createPageUrl('MyLists')}>
-                <Button variant="ghost" size="sm" className="text-xs lg:text-sm">قوائمي</Button>
-              </Link>
-              <Link to={createPageUrl('MyFollowing')}>
-                <Button variant="ghost" size="sm" className="text-xs lg:text-sm">متابعاتي</Button>
-              </Link>
-              <Link to={createPageUrl('PublicLists')}>
-                <Button variant="ghost" size="sm" className="text-xs lg:text-sm hidden md:inline-flex">القوائم العامة</Button>
-              </Link>
-              <NotificationBell />
-              <Link to={createPageUrl('Admin')}>
-                <Button size="sm" className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-xs lg:text-sm">
-                  إدارة
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <ModernHeader />
 
       {/* Hero Section */}
       <section className="bg-gradient-to-l from-orange-100 to-amber-100 py-8 sm:py-12">
