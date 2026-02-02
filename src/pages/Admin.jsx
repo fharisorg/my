@@ -647,45 +647,126 @@ export default function Admin() {
         {/* Statistics Section */}
         <Card className="mb-6" style={{background: 'linear-gradient(to left, #e9e5cd, #f5f3e8)', borderColor: '#e9e5cd'}}>
           <CardContent className="p-6">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-6">
               <BarChart3 className="w-5 h-5" style={{color: '#75420e'}} />
-              <h2 className="text-xl font-bold text-gray-900">إحصائيات المنصة</h2>
+              <h2 className="text-xl font-bold text-gray-900">إحصائيات المنصة الشاملة</h2>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+            
+            {/* Main Statistics */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4" style={{borderColor: '#75420e'}}>
                 <div className="flex items-center gap-2 mb-2">
                   <BookOpen className="w-5 h-5" style={{color: '#75420e'}} />
-                  <p className="text-sm text-gray-600">الكتب</p>
+                  <p className="text-sm text-gray-600">إجمالي الكتب</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{books.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{books.length}</p>
               </div>
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+              
+              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
                 <div className="flex items-center gap-2 mb-2">
                   <Users className="w-5 h-5 text-blue-600" />
-                  <p className="text-sm text-gray-600">المؤلفون</p>
+                  <p className="text-sm text-gray-600">إجمالي المؤلفين</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{authors.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{authors.length}</p>
               </div>
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+              
+              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500">
                 <div className="flex items-center gap-2 mb-2">
                   <Building className="w-5 h-5 text-green-600" />
-                  <p className="text-sm text-gray-600">الناشرون</p>
+                  <p className="text-sm text-gray-600">إجمالي الناشرين</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{publishers.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{publishers.length}</p>
               </div>
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+              
+              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500">
                 <div className="flex items-center gap-2 mb-2">
                   <TrendingUp className="w-5 h-5 text-purple-600" />
                   <p className="text-sm text-gray-600">متابعات المؤلفين</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{authorFollows.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{authorFollows.length}</p>
               </div>
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+              
+              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-indigo-500">
                 <div className="flex items-center gap-2 mb-2">
                   <TrendingUp className="w-5 h-5 text-indigo-600" />
                   <p className="text-sm text-gray-600">متابعات الناشرين</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{publisherFollows.length}</p>
+                <p className="text-3xl font-bold text-gray-900">{publisherFollows.length}</p>
+              </div>
+            </div>
+
+            {/* Data Quality Statistics */}
+            <div className="border-t pt-6 mt-2">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-orange-600" />
+                تحليل جودة البيانات
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                {/* Books without author */}
+                <div className="bg-orange-50 rounded-lg p-4 shadow-sm border border-orange-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-4 h-4 text-orange-600" />
+                    <p className="text-xs text-orange-700">كتب بلا مؤلف</p>
+                  </div>
+                  <p className="text-2xl font-bold text-orange-900">
+                    {books.filter(b => !b.author_id && !b.author_name).length}
+                  </p>
+                </div>
+
+                {/* Books without publisher */}
+                <div className="bg-red-50 rounded-lg p-4 shadow-sm border border-red-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-4 h-4 text-red-600" />
+                    <p className="text-xs text-red-700">كتب بلا ناشر</p>
+                  </div>
+                  <p className="text-2xl font-bold text-red-900">
+                    {books.filter(b => !b.publisher_id && !b.publisher_name).length}
+                  </p>
+                </div>
+
+                {/* Authors without books */}
+                <div className="bg-blue-50 rounded-lg p-4 shadow-sm border border-blue-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Users className="w-4 h-4 text-blue-600" />
+                    <p className="text-xs text-blue-700">مؤلفون بلا كتب</p>
+                  </div>
+                  <p className="text-2xl font-bold text-blue-900">
+                    {authors.filter(a => !books.some(b => b.author_id === a.id)).length}
+                  </p>
+                </div>
+
+                {/* Publishers without books */}
+                <div className="bg-green-50 rounded-lg p-4 shadow-sm border border-green-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Building className="w-4 h-4 text-green-600" />
+                    <p className="text-xs text-green-700">ناشرون بلا كتب</p>
+                  </div>
+                  <p className="text-2xl font-bold text-green-900">
+                    {publishers.filter(p => !books.some(b => b.publisher_id === p.id)).length}
+                  </p>
+                </div>
+
+                {/* Books without summary */}
+                <div className="bg-yellow-50 rounded-lg p-4 shadow-sm border border-yellow-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-4 h-4 text-yellow-600" />
+                    <p className="text-xs text-yellow-700">كتب بلا ملخص</p>
+                  </div>
+                  <p className="text-2xl font-bold text-yellow-900">
+                    {books.filter(b => !b.summary || b.summary.length < 10).length}
+                  </p>
+                </div>
+
+                {/* Books without description */}
+                <div className="bg-purple-50 rounded-lg p-4 shadow-sm border border-purple-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="w-4 h-4 text-purple-600" />
+                    <p className="text-xs text-purple-700">كتب بلا وصف</p>
+                  </div>
+                  <p className="text-2xl font-bold text-purple-900">
+                    {books.filter(b => !b.description || b.description.length < 10).length}
+                  </p>
+                </div>
               </div>
             </div>
           </CardContent>
