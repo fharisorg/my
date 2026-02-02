@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
         console.log(`Fetched ${allBooks.length} books`);
 
         // معالجة الكتب على دفعات
-        const batchSize = 100;
+        const batchSize = 50;
         let updatedCount = 0;
         let alreadyLinkedCount = 0;
         let publisherNotFoundCount = 0;
