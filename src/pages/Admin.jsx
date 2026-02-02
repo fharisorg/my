@@ -27,6 +27,8 @@ export default function Admin() {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [showCSVImportDialog, setShowCSVImportDialog] = useState(false);
+  const [showStatsDialog, setShowStatsDialog] = useState(false);
+  const [selectedStats, setSelectedStats] = useState({ type: '', title: '', data: [] });
   const [importData, setImportData] = useState({
     spreadsheetId: '',
     sheetName: ''
@@ -566,6 +568,53 @@ export default function Admin() {
     return matchesSearch && matchesCategory;
   });
 
+  const openStatsDialog = (type) => {
+    let data = [];
+    let title = '';
+    
+    switch(type) {
+      case 'books-no-author':
+        data = books.filter(b => !b.author_id && !b.author_name);
+        title = 'كتب بدون مؤلف';
+        break;
+      case 'books-no-publisher':
+        data = books.filter(b => !b.publisher_id && !b.publisher_name);
+        title = 'كتب بدون ناشر';
+        break;
+      case 'authors-no-books':
+        data = authors.filter(a => !books.some(b => b.author_id === a.id));
+        title = 'مؤلفون بدون كتب';
+        break;
+      case 'publishers-no-books':
+        data = publishers.filter(p => !books.some(b => b.publisher_id === p.id));
+        title = 'ناشرون بدون كتب';
+        break;
+      case 'books-no-summary':
+        data = books.filter(b => !b.summary || b.summary.length < 10);
+        title = 'كتب بدون ملخص';
+        break;
+      case 'books-no-description':
+        data = books.filter(b => !b.description || b.description.length < 10);
+        title = 'كتب بدون وصف';
+        break;
+      case 'all-books':
+        data = books;
+        title = 'جميع الكتب';
+        break;
+      case 'all-authors':
+        data = authors;
+        title = 'جميع المؤلفين';
+        break;
+      case 'all-publishers':
+        data = publishers;
+        title = 'جميع الناشرين';
+        break;
+    }
+    
+    setSelectedStats({ type, title, data });
+    setShowStatsDialog(true);
+  };
+
   return (
     <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
       {/* Modern Header */}
@@ -654,28 +703,41 @@ export default function Admin() {
             
             {/* Main Statistics */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
-              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4" style={{borderColor: '#75420e'}}>
+              <div 
+                onClick={() => openStatsDialog('all-books')}
+                className="bg-white rounded-lg p-4 shadow-sm border-l-4 cursor-pointer hover:shadow-lg transition-shadow" 
+                style={{borderColor: '#75420e'}}
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <BookOpen className="w-5 h-5" style={{color: '#75420e'}} />
                   <p className="text-sm text-gray-600">إجمالي الكتب</p>
                 </div>
                 <p className="text-3xl font-bold text-gray-900">{books.length}</p>
+                <p className="text-xs text-gray-500 mt-1">اضغط للتفاصيل</p>
               </div>
               
-              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500">
+              <div 
+                onClick={() => openStatsDialog('all-authors')}
+                className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-blue-500 cursor-pointer hover:shadow-lg transition-shadow"
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <Users className="w-5 h-5 text-blue-600" />
                   <p className="text-sm text-gray-600">إجمالي المؤلفين</p>
                 </div>
                 <p className="text-3xl font-bold text-gray-900">{authors.length}</p>
+                <p className="text-xs text-gray-500 mt-1">اضغط للتفاصيل</p>
               </div>
               
-              <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500">
+              <div 
+                onClick={() => openStatsDialog('all-publishers')}
+                className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-green-500 cursor-pointer hover:shadow-lg transition-shadow"
+              >
                 <div className="flex items-center gap-2 mb-2">
                   <Building className="w-5 h-5 text-green-600" />
                   <p className="text-sm text-gray-600">إجمالي الناشرين</p>
                 </div>
                 <p className="text-3xl font-bold text-gray-900">{publishers.length}</p>
+                <p className="text-xs text-gray-500 mt-1">اضغط للتفاصيل</p>
               </div>
               
               <div className="bg-white rounded-lg p-4 shadow-sm border-l-4 border-purple-500">
@@ -703,7 +765,10 @@ export default function Admin() {
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                 {/* Books without author */}
-                <div className="bg-orange-50 rounded-lg p-4 shadow-sm border border-orange-200">
+                <div 
+                  onClick={() => openStatsDialog('books-no-author')}
+                  className="bg-orange-50 rounded-lg p-4 shadow-sm border border-orange-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-4 h-4 text-orange-600" />
                     <p className="text-xs text-orange-700">كتب بلا مؤلف</p>
@@ -711,10 +776,14 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-orange-900">
                     {books.filter(b => !b.author_id && !b.author_name).length}
                   </p>
+                  <p className="text-[10px] text-orange-600 mt-1">اضغط للتفاصيل</p>
                 </div>
 
                 {/* Books without publisher */}
-                <div className="bg-red-50 rounded-lg p-4 shadow-sm border border-red-200">
+                <div 
+                  onClick={() => openStatsDialog('books-no-publisher')}
+                  className="bg-red-50 rounded-lg p-4 shadow-sm border border-red-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-4 h-4 text-red-600" />
                     <p className="text-xs text-red-700">كتب بلا ناشر</p>
@@ -722,10 +791,14 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-red-900">
                     {books.filter(b => !b.publisher_id && !b.publisher_name).length}
                   </p>
+                  <p className="text-[10px] text-red-600 mt-1">اضغط للتفاصيل</p>
                 </div>
 
                 {/* Authors without books */}
-                <div className="bg-blue-50 rounded-lg p-4 shadow-sm border border-blue-200">
+                <div 
+                  onClick={() => openStatsDialog('authors-no-books')}
+                  className="bg-blue-50 rounded-lg p-4 shadow-sm border border-blue-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <Users className="w-4 h-4 text-blue-600" />
                     <p className="text-xs text-blue-700">مؤلفون بلا كتب</p>
@@ -733,10 +806,14 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-blue-900">
                     {authors.filter(a => !books.some(b => b.author_id === a.id)).length}
                   </p>
+                  <p className="text-[10px] text-blue-600 mt-1">اضغط للتفاصيل</p>
                 </div>
 
                 {/* Publishers without books */}
-                <div className="bg-green-50 rounded-lg p-4 shadow-sm border border-green-200">
+                <div 
+                  onClick={() => openStatsDialog('publishers-no-books')}
+                  className="bg-green-50 rounded-lg p-4 shadow-sm border border-green-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <Building className="w-4 h-4 text-green-600" />
                     <p className="text-xs text-green-700">ناشرون بلا كتب</p>
@@ -744,10 +821,14 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-green-900">
                     {publishers.filter(p => !books.some(b => b.publisher_id === p.id)).length}
                   </p>
+                  <p className="text-[10px] text-green-600 mt-1">اضغط للتفاصيل</p>
                 </div>
 
                 {/* Books without summary */}
-                <div className="bg-yellow-50 rounded-lg p-4 shadow-sm border border-yellow-200">
+                <div 
+                  onClick={() => openStatsDialog('books-no-summary')}
+                  className="bg-yellow-50 rounded-lg p-4 shadow-sm border border-yellow-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-4 h-4 text-yellow-600" />
                     <p className="text-xs text-yellow-700">كتب بلا ملخص</p>
@@ -755,10 +836,14 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-yellow-900">
                     {books.filter(b => !b.summary || b.summary.length < 10).length}
                   </p>
+                  <p className="text-[10px] text-yellow-600 mt-1">اضغط للتفاصيل</p>
                 </div>
 
                 {/* Books without description */}
-                <div className="bg-purple-50 rounded-lg p-4 shadow-sm border border-purple-200">
+                <div 
+                  onClick={() => openStatsDialog('books-no-description')}
+                  className="bg-purple-50 rounded-lg p-4 shadow-sm border border-purple-200 cursor-pointer hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <BookOpen className="w-4 h-4 text-purple-600" />
                     <p className="text-xs text-purple-700">كتب بلا وصف</p>
@@ -766,6 +851,7 @@ export default function Admin() {
                   <p className="text-2xl font-bold text-purple-900">
                     {books.filter(b => !b.description || b.description.length < 10).length}
                   </p>
+                  <p className="text-[10px] text-purple-600 mt-1">اضغط للتفاصيل</p>
                 </div>
               </div>
             </div>
@@ -1297,6 +1383,112 @@ export default function Admin() {
                   )}
                 </Button>
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Statistics Details Dialog */}
+        <Dialog open={showStatsDialog} onOpenChange={setShowStatsDialog}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden" dir="rtl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">{selectedStats.title}</DialogTitle>
+              <p className="text-sm text-gray-500">إجمالي: {selectedStats.data.length} عنصر</p>
+            </DialogHeader>
+            <div className="overflow-y-auto max-h-[60vh]">
+              {selectedStats.data.length === 0 ? (
+                <div className="text-center py-12">
+                  <p className="text-gray-500">لا توجد بيانات</p>
+                </div>
+              ) : selectedStats.type.includes('books') ? (
+                <div className="space-y-3">
+                  {selectedStats.data.map((book) => (
+                    <div key={book.id} className="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50">
+                      <img 
+                        src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'} 
+                        alt={book.title}
+                        className="w-12 h-16 object-cover rounded shadow"
+                      />
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900">{book.title}</h4>
+                        <p className="text-sm text-gray-600">{book.author_name || 'بدون مؤلف'}</p>
+                        <p className="text-xs text-gray-500">{book.publisher_name || 'بدون ناشر'}</p>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => {
+                          setShowStatsDialog(false);
+                          handleEdit(book);
+                        }}
+                      >
+                        <Pencil className="w-4 h-4 ml-1" />
+                        تعديل
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : selectedStats.type.includes('authors') ? (
+                <div className="space-y-3">
+                  {selectedStats.data.map((author) => (
+                    <div key={author.id} className="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50">
+                      {author.photo && (
+                        <img 
+                          src={author.photo} 
+                          alt={author.name}
+                          className="w-12 h-12 object-cover rounded-full shadow"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900">{author.name}</h4>
+                        {author.nationality && (
+                          <p className="text-sm text-gray-600">{author.nationality}</p>
+                        )}
+                        {author.birth_year && (
+                          <p className="text-xs text-gray-500">مواليد {author.birth_year}</p>
+                        )}
+                      </div>
+                      <Link to={createPageUrl(`AuthorDetail?id=${author.id}`)}>
+                        <Button variant="outline" size="sm">
+                          عرض التفاصيل
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              ) : selectedStats.type.includes('publishers') ? (
+                <div className="space-y-3">
+                  {selectedStats.data.map((publisher) => (
+                    <div key={publisher.id} className="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50">
+                      {publisher.logo && (
+                        <img 
+                          src={publisher.logo} 
+                          alt={publisher.name}
+                          className="w-12 h-12 object-cover rounded shadow"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900">{publisher.name}</h4>
+                        {publisher.country && (
+                          <p className="text-sm text-gray-600">{publisher.country}</p>
+                        )}
+                        {publisher.founded_year && (
+                          <p className="text-xs text-gray-500">تأسست {publisher.founded_year}</p>
+                        )}
+                      </div>
+                      <Link to={createPageUrl(`PublisherDetail?id=${publisher.id}`)}>
+                        <Button variant="outline" size="sm">
+                          عرض التفاصيل
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div className="flex justify-end pt-4 border-t">
+              <Button variant="outline" onClick={() => setShowStatsDialog(false)}>
+                إغلاق
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
