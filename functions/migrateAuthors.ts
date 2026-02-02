@@ -24,15 +24,20 @@ Deno.serve(async (req) => {
 
         // استخراج أسماء المؤلفين الفريدة من author_name
         const authorNamesSet = new Set();
+        let processedCount = 0;
         for (const book of booksData) {
             const authorName = book.data?.author_name || book.author_name;
             if (authorName && authorName.trim()) {
                 authorNamesSet.add(authorName.trim());
             }
+            processedCount++;
+            if (processedCount % 10000 === 0) {
+                console.log(`Processed ${processedCount} books, found ${authorNamesSet.size} unique authors so far`);
+            }
         }
 
         const uniqueAuthorNames = Array.from(authorNamesSet);
-        console.log(`Found ${uniqueAuthorNames.length} unique authors`);
+        console.log(`Found ${uniqueAuthorNames.length} unique authors from ${processedCount} books`);
 
         // التحقق من المؤلفين الموجودين بالفعل
         const existingAuthors = await base44.asServiceRole.entities.Author.filter({});
