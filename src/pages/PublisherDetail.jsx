@@ -174,12 +174,21 @@ export default function PublisherDetail() {
                       </>
                     )}
                   </Button>
-                  <Link to={createPageUrl(`SuggestEdit?type=Publisher&id=${publisherId}`)}>
-                    <Button variant="outline" size="sm">
-                      <Edit className="w-4 h-4 ml-2" />
-                      اقترح تعديل
-                    </Button>
-                  </Link>
+                  {user?.role === 'admin' ? (
+                    <Link to={createPageUrl(`AuthorsPublishers?editPublisher=${publisherId}`)}>
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <Edit className="w-4 h-4 ml-2" />
+                        تحرير
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to={createPageUrl(`SuggestEdit?type=Publisher&id=${publisherId}`)}>
+                      <Button variant="outline" size="sm">
+                        <Edit className="w-4 h-4 ml-2" />
+                        اقترح تعديل
+                      </Button>
+                    </Link>
+                  )}
                 </div>
 
                 {follows.length > 0 && (
