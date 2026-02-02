@@ -34,6 +34,7 @@ export default function Admin() {
     sheetName: ''
   });
   const [csvFile, setCsvFile] = useState(null);
+  const [importResult, setImportResult] = useState(null);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [processingStatus, setProcessingStatus] = useState({ message: '', progress: 0 });
@@ -331,6 +332,7 @@ export default function Admin() {
     }
 
     setImporting(true);
+    setImportResult(null);
     setProcessingStatus({ message: 'جاري الاتصال بـ Google Sheets...', progress: 10 });
     
     try {
@@ -341,12 +343,29 @@ export default function Admin() {
       await new Promise(resolve => setTimeout(resolve, 500));
       
       setProcessingStatus({ message: 'تم الاستيراد بنجاح!', progress: 100 });
-      toast.success(response.data?.message || `تم استيراد ${response.data?.imported || 0} كتاب بنجاح`);
+      
+      const result = response.data;
+      setImportResult(result);
+      
+      // Show detailed results
+      if (result?.hasErrors) {
+        toast.warning(
+          `${result.message}\n\nتم تجاهل ${result.skipped} صف بسبب أخطاء. راجع التفاصيل أدناه.`,
+          { duration: 5000 }
+        );
+      } else {
+        toast.success(result?.message || `تم استيراد ${result?.imported || 0} كتاب بنجاح`);
+      }
       
       queryClient.invalidateQueries({ queryKey: ['books'] });
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setShowImportDialog(false);
-      setImportData({ spreadsheetId: '', sheetName: '' });
+      
+      // Keep dialog open if there are errors to show
+      if (!result?.hasErrors) {
+        setShowImportDialog(false);
+        setImportData({ spreadsheetId: '', sheetName: '' });
+        setImportResult(null);
+      }
     } catch (error) {
       setProcessingStatus({ message: '', progress: 0 });
       toast.error('فشل الاستيراد: ' + error.message);
@@ -390,12 +409,26 @@ export default function Admin() {
       await new Promise(resolve => setTimeout(resolve, 500));
       
       setProcessingStatus({ message: 'تم الاستيراد بنجاح!', progress: 100 });
-      toast.success(result.message || `تم استيراد ${result.imported} كتاب بنجاح`);
+      
+      // Show detailed results
+      if (result.hasErrors) {
+        toast.warning(
+          `${result.message}\n\nتم تجاهل ${result.skipped} صف بسبب أخطاء. راجع التفاصيل في النافذة.`,
+          { duration: 5000 }
+        );
+        console.log('تقرير الأخطاء:', result.errors);
+      } else {
+        toast.success(result.message);
+      }
       
       queryClient.invalidateQueries({ queryKey: ['books'] });
       await new Promise(resolve => setTimeout(resolve, 1000));
-      setShowCSVImportDialog(false);
-      setCsvFile(null);
+      
+      // Keep dialog open if there are errors to show
+      if (!result.hasErrors) {
+        setShowCSVImportDialog(false);
+        setCsvFile(null);
+      }
     } catch (error) {
       setProcessingStatus({ message: '', progress: 0 });
       toast.error('فشل الاستيراد: ' + error.message);
@@ -1397,29 +1430,55 @@ export default function Admin() {
                 </div>
               )}
 
+              {importResult && importResult.hasErrors && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 max-h-64 overflow-y-auto">
+                  <h4 className="font-semibold text-red-900 mb-3">تقرير الأخطاء ({importResult.errors.length})</h4>
+                  <div className="space-y-2">
+                    {importResult.errors.map((error, idx) => (
+                      <div key={idx} className="bg-white p-3 rounded border border-red-100">
+                        <p className="text-sm font-medium text-red-800">الصف {error.row}: {error.error}</p>
+                        <p className="text-xs text-gray-600 mt-1">البيانات: {error.data}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {importResult && !importResult.hasErrors && importResult.imported > 0 && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                  <p className="text-green-800 font-medium">✓ {importResult.message}</p>
+                </div>
+              )}
+
               <div className="flex gap-3 justify-end pt-4 border-t">
                 <Button 
                   type="button" 
                   variant="outline" 
-                  onClick={() => setShowImportDialog(false)}
+                  onClick={() => {
+                    setShowImportDialog(false);
+                    setImportResult(null);
+                    setImportData({ spreadsheetId: '', sheetName: '' });
+                  }}
                   disabled={importing}
                 >
-                  إلغاء
+                  {importResult?.hasErrors ? 'إغلاق' : 'إلغاء'}
                 </Button>
-                <Button 
-                  onClick={handleImport}
-                  className="bg-green-600 hover:bg-green-700"
-                  disabled={importing}
-                >
-                  {importing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 ml-2 animate-spin" />
-                      جاري الاستيراد...
-                    </>
-                  ) : (
-                    'استيراد الكتب'
-                  )}
-                </Button>
+                {!importResult && (
+                  <Button 
+                    onClick={handleImport}
+                    className="bg-green-600 hover:bg-green-700"
+                    disabled={importing}
+                  >
+                    {importing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 ml-2 animate-spin" />
+                        جاري الاستيراد...
+                      </>
+                    ) : (
+                      'استيراد الكتب'
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
           </DialogContent>

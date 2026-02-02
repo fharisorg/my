@@ -44,46 +44,117 @@ Deno.serve(async (req) => {
     // First row is headers
     const headers = rows[0];
     const books = [];
+    const errors = [];
+    let successCount = 0;
+    let skippedCount = 0;
 
     // Process each row (skip header)
     for (let i = 1; i < rows.length; i++) {
+      const rowNumber = i + 1; // +1 for Excel-style numbering
       const row = rows[i];
-      if (!row[0]) continue; // Skip empty rows
+      
+      try {
+        // Skip completely empty rows
+        if (!row || row.every(cell => !cell || cell.trim() === '')) {
+          continue;
+        }
 
-      const book = {
-        isbn: row[0] || undefined,
-        title: row[1] || undefined,
-        author_name: row[2] || undefined,
-        publisher_name: row[3] || undefined,
-        category: row[4] || undefined,
-        summary: row[5] || undefined,
-        description: row[6] || undefined,
-        cover_image: row[7] || undefined,
-        publication_year: row[8] ? parseInt(row[8]) : undefined,
-        pages: row[9] ? parseInt(row[9]) : undefined,
-        rating: row[10] ? parseFloat(row[10]) : undefined,
-        tags: row[11] ? row[11].split(',').map(t => t.trim()) : undefined,
-        is_featured: row[12]?.toLowerCase() === 'true' || row[12] === '1',
-        audio_available: row[13]?.toLowerCase() === 'true' || row[13] === '1',
-      };
+        // Validate title (required field)
+        if (!row[1] || row[1].trim() === '') {
+          errors.push({
+            row: rowNumber,
+            error: 'العنوان مطلوب',
+            data: row[0] || 'بدون ISBN'
+          });
+          skippedCount++;
+          continue;
+        }
 
-      // Only add if title exists
-      if (book.title) {
+        const book = {
+          isbn: row[0] || undefined,
+          title: row[1].trim(),
+          author_name: row[2] || undefined,
+          publisher_name: row[3] || undefined,
+          category: row[4] || undefined,
+          summary: row[5] || undefined,
+          description: row[6] || undefined,
+          cover_image: row[7] || undefined,
+          publication_year: row[8] ? parseInt(row[8]) : undefined,
+          pages: row[9] ? parseInt(row[9]) : undefined,
+          rating: row[10] ? parseFloat(row[10]) : undefined,
+          tags: row[11] ? row[11].split(',').map(t => t.trim()).filter(t => t) : undefined,
+          is_featured: row[12]?.toLowerCase() === 'true' || row[12] === '1' || row[12] === 'نعم',
+          audio_available: row[13]?.toLowerCase() === 'true' || row[13] === '1' || row[13] === 'نعم',
+        };
+
+        // Validate numeric fields
+        if (book.publication_year && isNaN(book.publication_year)) {
+          errors.push({
+            row: rowNumber,
+            error: 'سنة النشر يجب أن تكون رقماً',
+            data: row[1]
+          });
+          skippedCount++;
+          continue;
+        }
+
+        if (book.pages && isNaN(book.pages)) {
+          errors.push({
+            row: rowNumber,
+            error: 'عدد الصفحات يجب أن يكون رقماً',
+            data: row[1]
+          });
+          skippedCount++;
+          continue;
+        }
+
+        if (book.rating && (isNaN(book.rating) || book.rating < 0 || book.rating > 5)) {
+          errors.push({
+            row: rowNumber,
+            error: 'التقييم يجب أن يكون رقماً بين 0 و 5',
+            data: row[1]
+          });
+          skippedCount++;
+          continue;
+        }
+
         books.push(book);
+      } catch (error) {
+        errors.push({
+          row: rowNumber,
+          error: error.message,
+          data: row[1] || row[0] || 'بيانات غير متوفرة'
+        });
+        skippedCount++;
       }
     }
 
-    if (books.length === 0) {
-      return Response.json({ error: 'No valid books found in spreadsheet' }, { status: 400 });
+    // Import valid books
+    if (books.length > 0) {
+      try {
+        const importedBooks = await base44.asServiceRole.entities.Book.bulkCreate(books);
+        successCount = importedBooks.length;
+      } catch (error) {
+        return Response.json({
+          success: false,
+          error: 'فشل حفظ الكتب في قاعدة البيانات: ' + error.message,
+          parsed: books.length,
+          skipped: skippedCount,
+          errors: errors
+        }, { status: 500 });
+      }
     }
-
-    // Import books to database
-    const importedBooks = await base44.asServiceRole.entities.Book.bulkCreate(books);
 
     return Response.json({ 
       success: true, 
-      imported: importedBooks.length,
-      message: `تم استيراد ${importedBooks.length} كتاب بنجاح`
+      message: successCount > 0 
+        ? `تم استيراد ${successCount} كتاب بنجاح${skippedCount > 0 ? ` وتم تجاهل ${skippedCount} صف` : ''}` 
+        : 'لا توجد كتب صالحة للاستيراد',
+      imported: successCount,
+      skipped: skippedCount,
+      total: rows.length - 1,
+      errors: errors.length > 0 ? errors : undefined,
+      hasErrors: errors.length > 0
     });
 
   } catch (error) {
