@@ -9,13 +9,12 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب
-        const booksResponse = await base44.asServiceRole.entities.Book.list('-created_date', 5000);
-        const books = Array.isArray(booksResponse) ? booksResponse : [];
+        // قراءة جميع الكتب من قاعدة البيانات Production
+        const booksData = await base44.asServiceRole.entities.Book.filter({});
         
-        console.log(`Total books found: ${books.length}`);
+        console.log(`Total books found: ${booksData?.length || 0}`);
         
-        if (books.length === 0) {
+        if (!booksData || booksData.length === 0) {
             return Response.json({ 
                 success: true, 
                 message: 'لا توجد كتب',
@@ -25,9 +24,10 @@ Deno.serve(async (req) => {
 
         // استخراج أسماء المؤلفين الفريدة من author_name
         const authorNamesSet = new Set();
-        for (const book of books) {
-            if (book.author_name && book.author_name.trim()) {
-                authorNamesSet.add(book.author_name.trim());
+        for (const book of booksData) {
+            const authorName = book.data?.author_name || book.author_name;
+            if (authorName && authorName.trim()) {
+                authorNamesSet.add(authorName.trim());
             }
         }
 
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         console.log(`Found ${uniqueAuthorNames.length} unique authors`);
 
         // التحقق من المؤلفين الموجودين بالفعل
-        const existingAuthors = await base44.asServiceRole.entities.Author.list('-created_date', 5000);
+        const existingAuthors = await base44.asServiceRole.entities.Author.filter({});
         const existingAuthorNames = new Set(existingAuthors.map(a => a.name));
 
         // تصفية المؤلفين الجدد فقط
