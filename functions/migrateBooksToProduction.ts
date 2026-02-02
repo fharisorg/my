@@ -38,6 +38,9 @@ Deno.serve(async (req) => {
             .filter(book => book && book.data && book.data.title) // تصفية الكتب التي لا تحتوي على عنوان
             .map(book => book.data); // استخراج البيانات فقط
 
+        console.log(`Found ${booksToMigrate.length} books with titles to migrate`);
+        console.log('First book sample:', JSON.stringify(booksToMigrate[0], null, 2));
+
         // النقل على دفعات (100 كتاب في كل دفعة)
         const batchSize = 100;
         let totalMigrated = 0;
@@ -46,15 +49,19 @@ Deno.serve(async (req) => {
         for (let i = 0; i < booksToMigrate.length; i += batchSize) {
             const batch = booksToMigrate.slice(i, i + batchSize);
             
+            console.log(`Processing batch ${Math.floor(i / batchSize) + 1}, ${batch.length} books`);
+            
             try {
-                await base44.asServiceRole.entities.Book.bulkCreate(batch, 'prod');
+                await base44.asServiceRole.entities.Book.bulkCreate(batch);
                 totalMigrated += batch.length;
                 results.push({
                     batch: Math.floor(i / batchSize) + 1,
                     count: batch.length,
                     status: 'success'
                 });
+                console.log(`Batch ${Math.floor(i / batchSize) + 1} succeeded`);
             } catch (error) {
+                console.error(`Batch ${Math.floor(i / batchSize) + 1} failed:`, error);
                 results.push({
                     batch: Math.floor(i / batchSize) + 1,
                     count: batch.length,
