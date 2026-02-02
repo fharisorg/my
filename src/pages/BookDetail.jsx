@@ -187,6 +187,11 @@ export default function BookDetail() {
                   <Button className="bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-lg px-8 py-6">
                     اقرأ الآن
                   </Button>
+                  <Link to={createPageUrl(`SuggestEdit?type=Book&id=${bookId}`)}>
+                    <Button variant="outline" className="text-lg px-8 py-6">
+                      اقترح تعديل
+                    </Button>
+                  </Link>
                   {book.audio_available && (
                     <Button variant="outline" className="text-lg px-8 py-6">
                       <Headphones className="w-5 h-5 ml-2" />
