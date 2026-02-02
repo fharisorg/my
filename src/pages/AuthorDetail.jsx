@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Calendar, BookOpen, Edit, UserPlus, UserCheck, Users, TrendingUp } from 'lucide-react';
+import { MapPin, Calendar, BookOpen, Edit, UserPlus, UserCheck, Users, TrendingUp, Headphones, Star } from 'lucide-react';
 import ModernHeader from '../components/layout/ModernHeader';
 
 export default function AuthorDetail() {
@@ -53,6 +53,14 @@ export default function AuthorDetail() {
   const author = authors.find(a => a.id === authorId);
   const authorBooks = books.filter(b => b.author_id === authorId);
   const isFollowing = follows.find(f => f.follower_email === user?.email);
+  
+  // Calculate additional stats
+  const totalPages = authorBooks.reduce((sum, book) => sum + (book.pages || 0), 0);
+  const avgRating = authorBooks.length > 0 
+    ? (authorBooks.reduce((sum, book) => sum + (book.rating || 0), 0) / authorBooks.length).toFixed(1)
+    : 0;
+  const featuredBooks = authorBooks.filter(b => b.is_featured).length;
+  const audioBooks = authorBooks.filter(b => b.audio_available).length;
 
   const handleFollowToggle = () => {
     if (!user) {
@@ -128,20 +136,34 @@ export default function AuthorDetail() {
                 </div>
 
                 {/* Statistics Cards */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6 max-w-md mx-auto md:mx-0">
-                  <div className="rounded-xl p-4 border" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #f5f3e8)', borderColor: '#e9e5cd'}}>
-                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                  <div className="rounded-xl p-4 border text-center" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #f5f3e8)', borderColor: '#e9e5cd'}}>
+                    <div className="flex items-center justify-center gap-2 mb-1">
                       <BookOpen className="w-5 h-5" style={{color: '#75420e'}} />
                       <span className="text-xs text-gray-600 font-medium">الكتب</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900">{authorBooks.length}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
-                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
                       <Users className="w-5 h-5 text-blue-600" />
                       <span className="text-xs text-gray-600 font-medium">المتابعون</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900">{follows.length}</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-4 border border-yellow-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <Star className="w-5 h-5 text-yellow-500" />
+                      <span className="text-xs text-gray-600 font-medium">التقييم</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{avgRating}</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <Headphones className="w-5 h-5 text-purple-600" />
+                      <span className="text-xs text-gray-600 font-medium">صوتي</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{audioBooks}</p>
                   </div>
                 </div>
 
@@ -183,6 +205,28 @@ export default function AuthorDetail() {
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Additional Info Section */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {totalPages > 0 && (
+                <div className="p-4 rounded-lg border" style={{background: '#e9e5cd', borderColor: '#d4c4a0'}}>
+                  <p className="text-sm text-gray-700 font-medium mb-1">إجمالي الصفحات</p>
+                  <p className="text-2xl font-bold" style={{color: '#75420e'}}>{totalPages}</p>
+                </div>
+              )}
+              {featuredBooks > 0 && (
+                <div className="p-4 rounded-lg border bg-yellow-50 border-yellow-200">
+                  <p className="text-sm text-gray-700 font-medium mb-1">كتب مميزة</p>
+                  <p className="text-2xl font-bold text-yellow-600">{featuredBooks}</p>
+                </div>
+              )}
+              {author.birth_year && (
+                <div className="p-4 rounded-lg border bg-blue-50 border-blue-200">
+                  <p className="text-sm text-gray-700 font-medium mb-1">سنوات النشاط</p>
+                  <p className="text-2xl font-bold text-blue-600">{new Date().getFullYear() - author.birth_year}+ سنة</p>
+                </div>
+              )}
             </div>
 
             {/* Bio Section */}
