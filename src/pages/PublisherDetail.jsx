@@ -6,7 +6,8 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, MapPin, Calendar, BookOpen, Globe, UserPlus, UserCheck, Edit } from 'lucide-react';
+import { MapPin, Calendar, BookOpen, Globe, UserPlus, UserCheck, Edit, Users, Building2, TrendingUp } from 'lucide-react';
+import ModernHeader from '../components/layout/ModernHeader';
 
 export default function PublisherDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -83,60 +84,47 @@ export default function PublisherDetail() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link to={createPageUrl('Home')}>
-              <div className="text-3xl font-bold bg-gradient-to-l from-orange-600 to-amber-600 bg-clip-text text-transparent cursor-pointer">
-                فهارس
-              </div>
-            </Link>
-            <Link to={createPageUrl('Home')}>
-              <Button variant="ghost">
-                <ArrowRight className="w-4 h-4 ml-2" />
-                العودة
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <ModernHeader />
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Publisher Info */}
-        <Card className="mb-12 shadow-xl">
-          <CardContent className="p-8">
-            <div className="flex flex-col md:flex-row gap-8">
+        <Card className="mb-12 shadow-2xl overflow-hidden">
+          <div className="bg-gradient-to-l from-blue-600 to-indigo-600 h-32"></div>
+          <CardContent className="p-6 sm:p-8 -mt-16">
+            <div className="flex flex-col md:flex-row gap-6 md:gap-8">
               {/* Publisher Logo */}
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 mx-auto md:mx-0">
                 {publisher.logo ? (
-                  <img
-                    src={publisher.logo}
-                    alt={publisher.name}
-                    className="w-48 h-48 object-contain bg-white rounded-lg shadow-lg p-4"
-                  />
+                  <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 bg-white rounded-2xl shadow-2xl ring-4 ring-white flex items-center justify-center p-4">
+                    <img
+                      src={publisher.logo}
+                      alt={publisher.name}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
                 ) : (
-                  <div className="w-48 h-48 bg-gradient-to-br from-orange-200 to-amber-200 rounded-lg shadow-lg flex items-center justify-center">
-                    <span className="text-6xl">🏢</span>
+                  <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-2xl shadow-2xl ring-4 ring-white flex items-center justify-center">
+                    <Building2 className="w-20 h-20 text-white" />
                   </div>
                 )}
               </div>
 
               {/* Publisher Details */}
-              <div className="flex-1">
-                <h1 className="text-4xl font-bold text-gray-900 mb-4">{publisher.name}</h1>
+              <div className="flex-1 text-center md:text-right">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3">{publisher.name}</h1>
                 
-                <div className="flex flex-wrap gap-4 mb-6">
+                {/* Quick Info */}
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 mb-6">
                   {publisher.country && (
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <MapPin className="w-5 h-5 text-orange-600" />
-                      <span>{publisher.country}</span>
+                    <div className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-full">
+                      <MapPin className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm font-medium text-gray-700">{publisher.country}</span>
                     </div>
                   )}
                   {publisher.founded_year && (
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Calendar className="w-5 h-5 text-blue-600" />
-                      <span>تأسست عام {publisher.founded_year}</span>
+                    <div className="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full">
+                      <Calendar className="w-4 h-4 text-green-600" />
+                      <span className="text-sm font-medium text-gray-700">تأسست {publisher.founded_year}</span>
                     </div>
                   )}
                   {publisher.website && (
@@ -144,106 +132,133 @@ export default function PublisherDetail() {
                       href={publisher.website} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-gray-600 hover:text-orange-600 transition-colors"
+                      className="flex items-center gap-2 bg-orange-50 px-3 py-1.5 rounded-full hover:bg-orange-100 transition-colors"
                     >
-                      <Globe className="w-5 h-5 text-green-600" />
-                      <span>الموقع الإلكتروني</span>
+                      <Globe className="w-4 h-4 text-orange-600" />
+                      <span className="text-sm font-medium text-gray-700">زيارة الموقع</span>
                     </a>
                   )}
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <BookOpen className="w-5 h-5 text-purple-600" />
-                    <span>{publisherBooks.length} كتاب</span>
+                </div>
+
+                {/* Statistics Cards */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6 max-w-md mx-auto md:mx-0">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
+                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                      <BookOpen className="w-5 h-5 text-blue-600" />
+                      <span className="text-xs text-gray-600 font-medium">الكتب</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{publisherBooks.length}</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
+                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                      <Users className="w-5 h-5 text-green-600" />
+                      <span className="text-xs text-gray-600 font-medium">المتابعون</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{follows.length}</p>
                   </div>
                 </div>
 
-                <div className="mt-4 flex gap-3">
+                {/* Action Buttons */}
+                <div className="flex flex-wrap gap-3 justify-center md:justify-start">
                   <Button
                     onClick={handleFollowToggle}
+                    size="lg"
                     variant={isFollowing ? "outline" : "default"}
-                    className={!isFollowing && "bg-gradient-to-l from-orange-600 to-amber-600"}
+                    className={`${!isFollowing && "bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"} shadow-lg`}
                   >
                     {isFollowing ? (
                       <>
-                        <UserCheck className="w-4 h-4 ml-2" />
+                        <UserCheck className="w-5 h-5 ml-2" />
                         تمت المتابعة
                       </>
                     ) : (
                       <>
-                        <UserPlus className="w-4 h-4 ml-2" />
-                        متابعة
+                        <UserPlus className="w-5 h-5 ml-2" />
+                        متابعة الناشر
                       </>
                     )}
                   </Button>
                   {user?.role === 'admin' ? (
                     <Link to={createPageUrl(`AuthorsPublishers?editPublisher=${publisherId}`)}>
-                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                        <Edit className="w-4 h-4 ml-2" />
-                        تحرير
+                      <Button size="lg" className="bg-orange-600 hover:bg-orange-700 shadow-lg">
+                        <Edit className="w-5 h-5 ml-2" />
+                        تحرير البيانات
                       </Button>
                     </Link>
                   ) : (
                     <Link to={createPageUrl(`SuggestEdit?type=Publisher&id=${publisherId}`)}>
-                      <Button variant="outline" size="sm">
-                        <Edit className="w-4 h-4 ml-2" />
+                      <Button variant="outline" size="lg" className="shadow-lg">
+                        <Edit className="w-5 h-5 ml-2" />
                         اقترح تعديل
                       </Button>
                     </Link>
                   )}
                 </div>
-
-                {follows.length > 0 && (
-                  <div className="mt-4 text-sm text-gray-600">
-                    {follows.length} متابع
-                  </div>
-                )}
-
-                {publisher.description && (
-                  <div className="mt-6">
-                    <h2 className="text-xl font-bold text-gray-900 mb-3">نبذة عن دار النشر</h2>
-                    <p className="text-gray-700 leading-relaxed bg-gray-50 p-6 rounded-lg border-r-4 border-orange-500">
-                      {publisher.description}
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
+
+            {/* Description Section */}
+            {publisher.description && (
+              <div className="mt-8 sm:mt-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <TrendingUp className="w-6 h-6 text-blue-600" />
+                  نبذة عن دار النشر
+                </h2>
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed bg-gradient-to-br from-gray-50 to-blue-50/30 p-6 sm:p-8 rounded-xl border-r-4 border-blue-500">
+                  {publisher.description}
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 
         {/* Publisher Books */}
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">
-            إصدارات {publisher.name}
-          </h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-3">
+              <BookOpen className="w-7 h-7 text-blue-600" />
+              إصدارات {publisher.name}
+            </h2>
+            <div className="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-bold">
+              {publisherBooks.length} كتاب
+            </div>
+          </div>
           
           {publisherBooks.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-gray-500">لا توجد كتب لهذه الدار حالياً</p>
-            </div>
+            <Card className="text-center py-16 sm:py-20 bg-white/50">
+              <CardContent>
+                <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-gray-500 text-lg">لا توجد كتب لهذه الدار حالياً</p>
+              </CardContent>
+            </Card>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
               {publisherBooks.map((book) => (
                 <Link key={book.id} to={createPageUrl(`BookDetail?id=${book.id}`)}>
-                  <Card className="hover:shadow-xl transition-all hover:scale-105 cursor-pointer h-full">
+                  <Card className="hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 cursor-pointer h-full group">
                     <CardContent className="p-0">
-                      <img
-                        src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
-                        alt={book.title}
-                        className="w-full aspect-[2/3] object-cover rounded-t-lg"
-                      />
-                      <div className="p-3">
-                        <h3 className="font-semibold text-sm text-gray-900 mb-1 line-clamp-2">
+                      <div className="relative overflow-hidden rounded-t-lg">
+                        <img
+                          src={book.cover_image || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/697e4ed41f92b5fbb1277c43/44911561c_IMG_7124.png'}
+                          alt={book.title}
+                          className="w-full aspect-[2/3] object-cover group-hover:scale-110 transition-transform duration-300"
+                        />
+                        {book.rating && (
+                          <div className="absolute top-2 left-2 bg-yellow-500 text-white px-2 py-1 rounded-lg flex items-center gap-1 shadow-lg">
+                            <span className="text-xs font-bold">★ {book.rating}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-3 sm:p-4">
+                        <h3 className="font-bold text-sm sm:text-base text-gray-900 mb-1 line-clamp-2 group-hover:text-blue-600 transition-colors">
                           {book.title}
                         </h3>
-                        <p className="text-xs text-gray-600">{book.author_name}</p>
+                        <p className="text-xs text-gray-600 mb-1">{book.author_name}</p>
                         {book.publication_year && (
-                          <p className="text-xs text-gray-500 mt-1">{book.publication_year}</p>
-                        )}
-                        {book.rating && (
-                          <div className="flex items-center gap-1 mt-2">
-                            <span className="text-yellow-500 text-xs">★</span>
-                            <span className="text-xs font-semibold">{book.rating}</span>
-                          </div>
+                          <p className="text-xs text-gray-500 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {book.publication_year}
+                          </p>
                         )}
                       </div>
                     </CardContent>
