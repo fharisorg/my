@@ -10,20 +10,10 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب من Test
-        let allBooks = [];
-        let skip = 0;
-        const limit = 1000;
+        // قراءة جميع الكتب من Test  
+        const testBooks = await base44.entities.Book.list('-created_date', 5000);
         
-        while (true) {
-            const batch = await base44.asServiceRole.entities.Book.filter({}, '-created_date', limit, skip, 'dev');
-            if (!batch || batch.length === 0) break;
-            allBooks = allBooks.concat(batch);
-            if (batch.length < limit) break;
-            skip += limit;
-        }
-        
-        const testBooks = allBooks;
+        console.log(`Total books found: ${testBooks.length}`);
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
