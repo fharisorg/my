@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2, CheckSquare, Square, Copy, Users, Building } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, FileSpreadsheet, BookOpen, LayoutDashboard, Settings, Download, Loader2, CheckSquare, Square, Copy, Users, Building, BarChart3, TrendingUp, Files } from 'lucide-react';
 import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -74,6 +74,16 @@ export default function Admin() {
   const { data: publishers = [] } = useQuery({
     queryKey: ['publishers'],
     queryFn: () => base44.entities.Publisher.list(),
+  });
+
+  const { data: authorFollows = [] } = useQuery({
+    queryKey: ['authorFollows'],
+    queryFn: () => base44.entities.AuthorFollow.list(),
+  });
+
+  const { data: publisherFollows = [] } = useQuery({
+    queryKey: ['publisherFollows'],
+    queryFn: () => base44.entities.PublisherFollow.list(),
   });
 
   const createBookMutation = useMutation({
@@ -428,6 +438,31 @@ export default function Admin() {
     }
   };
 
+  const handleCleanupTempFiles = async () => {
+    if (!confirm('هل تريد حذف جميع الملفات المؤقتة القديمة؟')) {
+      return;
+    }
+
+    setProcessingTask(true);
+    setProcessingStatus({ message: 'جاري البحث عن الملفات المؤقتة...', progress: 30 });
+
+    try {
+      setProcessingStatus({ message: 'جاري حذف الملفات...', progress: 70 });
+      const response = await base44.functions.invoke('cleanupTempFiles');
+      
+      setProcessingStatus({ message: 'تم الانتهاء!', progress: 100 });
+      toast.success(response.data?.message || 'تم تنظيف الملفات المؤقتة');
+      
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    } catch (error) {
+      setProcessingStatus({ message: '', progress: 0 });
+      toast.error('فشل التنظيف: ' + error.message);
+    } finally {
+      setProcessingTask(false);
+      setProcessingStatus({ message: '', progress: 0 });
+    }
+  };
+
   const handleExport = async (format) => {
     setExporting(true);
     setProcessingStatus({ message: `جاري جلب ${books.length} كتاب من قاعدة البيانات...`, progress: 20 });
@@ -564,6 +599,53 @@ export default function Admin() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Statistics Section */}
+        <Card className="mb-6 bg-gradient-to-l from-amber-50 to-orange-50 border-orange-200">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <BarChart3 className="w-5 h-5 text-orange-600" />
+              <h2 className="text-xl font-bold text-gray-900">إحصائيات المنصة</h2>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="bg-white rounded-lg p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <BookOpen className="w-5 h-5 text-orange-600" />
+                  <p className="text-sm text-gray-600">الكتب</p>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{books.length}</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <Users className="w-5 h-5 text-blue-600" />
+                  <p className="text-sm text-gray-600">المؤلفون</p>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{authors.length}</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <Building className="w-5 h-5 text-green-600" />
+                  <p className="text-sm text-gray-600">الناشرون</p>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{publishers.length}</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-5 h-5 text-purple-600" />
+                  <p className="text-sm text-gray-600">متابعات المؤلفين</p>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{authorFollows.length}</p>
+              </div>
+              <div className="bg-white rounded-lg p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-5 h-5 text-indigo-600" />
+                  <p className="text-sm text-gray-600">متابعات الناشرين</p>
+                </div>
+                <p className="text-2xl font-bold text-gray-900">{publisherFollows.length}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">إدارة الكتب</h1>
           <div className="flex flex-col gap-3">
@@ -584,6 +666,16 @@ export default function Admin() {
                   >
                     <Copy className="w-3 h-3 ml-1" />
                     حذف المكررات
+                  </Button>
+                  <Button
+                    onClick={handleCleanupTempFiles}
+                    variant="outline"
+                    size="sm"
+                    disabled={processingTask}
+                    className="border-yellow-600 text-yellow-600 hover:bg-yellow-50 text-xs"
+                  >
+                    <Files className="w-3 h-3 ml-1" />
+                    تنظيف الملفات
                   </Button>
                   <Button
                     onClick={handleImportAuthors}
