@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Calendar, BookOpen, Globe, UserPlus, UserCheck, Edit, Users, Building2, TrendingUp } from 'lucide-react';
+import { MapPin, Calendar, BookOpen, Globe, UserPlus, UserCheck, Edit, Users, Building2, TrendingUp, Tag, Headphones, Star } from 'lucide-react';
 import ModernHeader from '../components/layout/ModernHeader';
 
 export default function PublisherDetail() {
@@ -53,6 +53,15 @@ export default function PublisherDetail() {
   const publisher = publishers.find(p => p.id === publisherId);
   const publisherBooks = books.filter(b => b.publisher_id === publisherId);
   const isFollowing = follows.find(f => f.follower_email === user?.email);
+
+  // Calculate additional stats
+  const totalPages = publisherBooks.reduce((sum, book) => sum + (book.pages || 0), 0);
+  const avgRating = publisherBooks.length > 0 
+    ? (publisherBooks.reduce((sum, book) => sum + (book.rating || 0), 0) / publisherBooks.length).toFixed(1)
+    : 0;
+  const categories = new Set(publisherBooks.map(b => b.category)).size;
+  const audioBooks = publisherBooks.filter(b => b.audio_available).length;
+  const yearsInBusiness = publisher.founded_year ? new Date().getFullYear() - publisher.founded_year : 0;
 
   const handleFollowToggle = () => {
     if (!user) {
@@ -141,20 +150,34 @@ export default function PublisherDetail() {
                 </div>
 
                 {/* Statistics Cards */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6 max-w-md mx-auto md:mx-0">
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
-                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
                       <BookOpen className="w-5 h-5 text-blue-600" />
                       <span className="text-xs text-gray-600 font-medium">الكتب</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900">{publisherBooks.length}</p>
                   </div>
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
-                    <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
+                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
                       <Users className="w-5 h-5 text-green-600" />
                       <span className="text-xs text-gray-600 font-medium">المتابعون</span>
                     </div>
                     <p className="text-2xl sm:text-3xl font-bold text-gray-900">{follows.length}</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-4 border border-yellow-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <Star className="w-5 h-5 text-yellow-500" />
+                      <span className="text-xs text-gray-600 font-medium">التقييم</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{avgRating}</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-100 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <Headphones className="w-5 h-5 text-purple-600" />
+                      <span className="text-xs text-gray-600 font-medium">صوتي</span>
+                    </div>
+                    <p className="text-2xl sm:text-3xl font-bold text-gray-900">{audioBooks}</p>
                   </div>
                 </div>
 
@@ -195,6 +218,31 @@ export default function PublisherDetail() {
                   )}
                 </div>
               </div>
+            </div>
+
+            {/* Additional Info Section */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {yearsInBusiness > 0 && (
+                <div className="p-4 rounded-lg border bg-blue-50 border-blue-200">
+                  <p className="text-sm text-gray-700 font-medium mb-1">سنوات العمل</p>
+                  <p className="text-2xl font-bold text-blue-600">{yearsInBusiness}+ سنة</p>
+                </div>
+              )}
+              {categories > 0 && (
+                <div className="p-4 rounded-lg border bg-purple-50 border-purple-200">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Tag className="w-4 h-4 text-purple-600" />
+                    <p className="text-sm text-gray-700 font-medium">التصنيفات</p>
+                  </div>
+                  <p className="text-2xl font-bold text-purple-600">{categories}</p>
+                </div>
+              )}
+              {totalPages > 0 && (
+                <div className="p-4 rounded-lg border bg-orange-50 border-orange-200">
+                  <p className="text-sm text-gray-700 font-medium mb-1">إجمالي الصفحات</p>
+                  <p className="text-2xl font-bold text-orange-600">{totalPages}</p>
+                </div>
+              )}
             </div>
 
             {/* Description Section */}
