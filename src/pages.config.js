@@ -49,6 +49,7 @@
  */
 import Admin from './pages/Admin';
 import AuthorDetail from './pages/AuthorDetail';
+import Authors from './pages/Authors';
 import AuthorsPublishers from './pages/AuthorsPublishers';
 import BookDetail from './pages/BookDetail';
 import Books from './pages/Books';
@@ -59,15 +60,15 @@ import MyFollowing from './pages/MyFollowing';
 import MyLists from './pages/MyLists';
 import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
+import Publishers from './pages/Publishers';
 import ReviewSuggestions from './pages/ReviewSuggestions';
 import SuggestEdit from './pages/SuggestEdit';
-import Publishers from './pages/Publishers';
-import Authors from './pages/Authors';
 
 
 export const PAGES = {
     "Admin": Admin,
     "AuthorDetail": AuthorDetail,
+    "Authors": Authors,
     "AuthorsPublishers": AuthorsPublishers,
     "BookDetail": BookDetail,
     "Books": Books,
@@ -78,10 +79,9 @@ export const PAGES = {
     "MyLists": MyLists,
     "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
+    "Publishers": Publishers,
     "ReviewSuggestions": ReviewSuggestions,
     "SuggestEdit": SuggestEdit,
-    "Publishers": Publishers,
-    "Authors": Authors,
 }
 
 export const pagesConfig = {

@@ -1651,40 +1651,62 @@ export default function Admin() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>المؤلف</Label>
-                    <Select value={formData.author_id} onValueChange={(value) => setFormData({ ...formData, author_id: value })}>
+                    <Select value={formData.author_id} onValueChange={(value) => {
+                      const selectedAuthor = authors.find(a => a.id === value);
+                      setFormData({ 
+                        ...formData, 
+                        author_id: value,
+                        author_name: selectedAuthor?.name || ''
+                      });
+                    }}>
                       <SelectTrigger className="mt-1">
                         <SelectValue placeholder="اختر المؤلف" />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value={null}>بدون مؤلف</SelectItem>
                         {authors.map((author) => (
                           <SelectItem key={author.id} value={author.id}>{author.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                    {formData.author_id && (
+                      <p className="text-xs text-gray-500 mt-1">المؤلف المحدد: {formData.author_name}</p>
+                    )}
                     <Input
                       placeholder="أو أدخل اسم المؤلف يدوياً"
                       value={formData.author_name}
-                      onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, author_name: e.target.value, author_id: '' })}
                       className="mt-2"
                     />
                   </div>
 
                   <div>
                     <Label>الناشر</Label>
-                    <Select value={formData.publisher_id} onValueChange={(value) => setFormData({ ...formData, publisher_id: value })}>
+                    <Select value={formData.publisher_id} onValueChange={(value) => {
+                      const selectedPublisher = publishers.find(p => p.id === value);
+                      setFormData({ 
+                        ...formData, 
+                        publisher_id: value,
+                        publisher_name: selectedPublisher?.name || ''
+                      });
+                    }}>
                       <SelectTrigger className="mt-1">
                         <SelectValue placeholder="اختر الناشر" />
                       </SelectTrigger>
                       <SelectContent>
+                        <SelectItem value={null}>بدون ناشر</SelectItem>
                         {publishers.map((publisher) => (
                           <SelectItem key={publisher.id} value={publisher.id}>{publisher.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
+                    {formData.publisher_id && (
+                      <p className="text-xs text-gray-500 mt-1">الناشر المحدد: {formData.publisher_name}</p>
+                    )}
                     <Input
                       placeholder="أو أدخل اسم الناشر يدوياً"
                       value={formData.publisher_name}
-                      onChange={(e) => setFormData({ ...formData, publisher_name: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, publisher_name: e.target.value, publisher_id: '' })}
                       className="mt-2"
                     />
                   </div>
