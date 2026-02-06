@@ -27,44 +27,60 @@ Deno.serve(async (req) => {
           continue;
         }
 
-        const needsEnrichment = !book.summary || !book.description || !book.tags || book.tags.length === 0;
+        const needsEnrichment = !book.summary || !book.description || !book.tags || book.tags.length === 0 || 
+          book.summary.length < 50 || book.description.length < 100;
         
         if (!needsEnrichment) {
           continue;
         }
 
-        // Prepare prompt for AI
-        const prompt = `أنت خبير في الكتب العربية. لديك المعلومات التالية عن كتاب:
+        // Prepare prompt for AI with web context
+        const prompt = `أنت خبير متخصص في الكتب العربية والعالمية المترجمة. لديك المعلومات التالية عن كتاب:
 
 العنوان: ${book.title}
 المؤلف: ${book.author_name || 'غير محدد'}
 الناشر: ${book.publisher_name || 'غير محدد'}
 التصنيف: ${book.category || 'غير محدد'}
+سنة النشر: ${book.publication_year || 'غير محددة'}
 ${book.summary ? `الملخص الحالي: ${book.summary}` : ''}
 ${book.description ? `الوصف الحالي: ${book.description}` : ''}
+${book.tags && book.tags.length > 0 ? `الوسوم الحالية: ${book.tags.join('، ')}` : ''}
 
-المطلوب:
-1. إنشاء ملخص قصير وجذاب (2-3 جمل) ${book.summary ? 'أو تحسين الملخص الموجود' : ''}
-2. إنشاء وصف تفصيلي شامل (4-6 جمل) ${book.description ? 'أو تحسين الوصف الموجود' : ''}
-3. اقتراح 5-8 وسوم مناسبة باللغة العربية تصف محتوى الكتاب وموضوعاته
+المطلوب منك:
+1. ${book.summary && book.summary.length >= 50 ? 'تحسين وإعادة صياغة' : 'إنشاء'} ملخص قصير وجذاب (2-4 جمل) يجذب القراء ويثير فضولهم
+2. ${book.description && book.description.length >= 100 ? 'تحسين وتوسيع' : 'إنشاء'} وصف تفصيلي شامل (5-8 جمل) يغطي محتوى الكتاب وأهميته وما يميزه
+3. ${book.tags && book.tags.length > 0 ? 'تحسين وإضافة' : 'اقتراح'} 6-10 وسوم دقيقة باللغة العربية تصف الموضوعات الرئيسية، النوع الأدبي، المواضيع الفرعية
 
-تأكد من أن المحتوى:
-- دقيق وواقعي بناءً على معلومات الكتاب المعروفة
-- جذاب ويشجع القارئ
-- باللغة العربية الفصحى
-- مناسب لمنصة فهارس للكتب الإلكترونية`;
+معايير الجودة:
+- استخدم معلومات دقيقة من الإنترنت عن الكتاب إن كان معروفاً
+- اجعل النصوص جذابة ومشوقة تحفز على القراءة
+- استخدم اللغة العربية الفصحى الحديثة
+- ركز على القيمة التي سيحصل عليها القارئ
+- تجنب المبالغة أو الادعاءات غير الدقيقة
+- اجعل الوسوم محددة ومفيدة للبحث والتصنيف`;
 
         const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
           prompt,
+          add_context_from_internet: true,
           response_json_schema: {
             type: "object",
             properties: {
-              summary: { type: "string", description: "ملخص قصير 2-3 جمل" },
-              description: { type: "string", description: "وصف تفصيلي 4-6 جمل" },
+              summary: { 
+                type: "string", 
+                description: "ملخص قصير جذاب 2-4 جمل يثير الفضول"
+              },
+              description: { 
+                type: "string", 
+                description: "وصف تفصيلي شامل 5-8 جمل يغطي المحتوى والقيمة"
+              },
               tags: { 
                 type: "array", 
                 items: { type: "string" },
-                description: "5-8 وسوم مناسبة"
+                description: "6-10 وسوم دقيقة ومتنوعة للتصنيف والبحث"
+              },
+              enhanced_title: {
+                type: "string",
+                description: "عنوان محسّن للكتاب إذا كان العنوان الأصلي قصير جداً أو يحتاج توضيح (اتركه فارغاً إن لم يكن ضرورياً)"
               }
             },
             required: ["summary", "description", "tags"]
@@ -73,14 +89,29 @@ ${book.description ? `الوصف الحالي: ${book.description}` : ''}
 
         // Update book with enriched content
         const updateData = {};
-        if (!book.summary || book.summary.length < 50) {
+        
+        // Always update if the new content is better/longer
+        if (!book.summary || book.summary.length < 50 || response.summary.length > book.summary.length) {
           updateData.summary = response.summary;
         }
-        if (!book.description || book.description.length < 100) {
+        
+        if (!book.description || book.description.length < 100 || response.description.length > book.description.length) {
           updateData.description = response.description;
         }
-        if (!book.tags || book.tags.length === 0) {
-          updateData.tags = response.tags.slice(0, 8);
+        
+        // Merge tags: keep existing unique tags and add new ones
+        const existingTags = book.tags || [];
+        const newTags = response.tags || [];
+        const mergedTags = [...new Set([...existingTags, ...newTags])].slice(0, 12);
+        
+        if (mergedTags.length > existingTags.length) {
+          updateData.tags = mergedTags;
+        }
+        
+        // Update title only if suggested and current title is too short
+        if (response.enhanced_title && response.enhanced_title.trim() && 
+            book.title.length < 20 && response.enhanced_title !== book.title) {
+          updateData.title = response.enhanced_title;
         }
 
         if (Object.keys(updateData).length > 0) {
