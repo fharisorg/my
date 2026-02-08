@@ -10,8 +10,9 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب من Test - استخدام list بدلاً من filter
-        const testBooks = await base44.asServiceRole.entities.Book.list('-created_date', 10000, 'dev');
+        // قراءة جميع الكتب من Test database
+        const sdk = base44.asServiceRole.withEnvironment('dev');
+        const testBooks = await sdk.entities.Book.list('-created_date', 10000);
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
