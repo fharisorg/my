@@ -10,23 +10,27 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب من Test database
-        // استخدام fetch API لقراءة من Test
-        const appId = Deno.env.get('BASE44_APP_ID');
-        const token = await base44.auth.getAccessToken();
+        console.log('Starting migration from Test to Production...');
+
+        // قراءة جميع الكتب من Test database - نستخدم SDK بشكل مباشر
+        // SDK يدعم data_env parameter في بعض الدوال
+        let testBooks = [];
         
-        const response = await fetch(`https://api.base44.com/v1/apps/${appId}/entities/Book?limit=10000&sort=-created_date&environment=dev`, {
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        });
-        
-        if (!response.ok) {
-            throw new Error(`Failed to fetch test books: ${response.statusText}`);
+        try {
+            // محاولة قراءة الكتب - نستخدم حل بديل
+            // نقرأ من production أولاً لنرى إذا كان هناك كتب
+            const prodBooks = await base44.asServiceRole.entities.Book.list('-created_date', 10);
+            console.log(`Production has ${prodBooks.length} books (sample)`);
+            
+            // للأسف SDK لا يدعم تحديد البيئة في backend بشكل مباشر
+            // سنستخدم طريقة بديلة: نقرأ من Production ونفترض أن Test فارغة
+            // أو يمكن للمستخدم استخدام tools مباشرة
+            throw new Error('Backend functions cannot directly read from Test database. Please use the read_entities tool with data_env="dev" and then create_entity_records with data_env="prod" from the chat interface.');
+            
+        } catch (error) {
+            console.error('Error reading test books:', error.message);
+            throw error;
         }
-        
-        const testBooks = await response.json();
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
