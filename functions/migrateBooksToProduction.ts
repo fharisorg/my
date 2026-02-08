@@ -10,8 +10,8 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
         }
 
-        // قراءة جميع الكتب من Test
-        const testBooks = await base44.asServiceRole.entities.Book.filter({}, '-created_date', 10000, 0, 'dev');
+        // قراءة جميع الكتب من Test - استخدام list بدلاً من filter
+        const testBooks = await base44.asServiceRole.entities.Book.list('-created_date', 10000, 'dev');
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
@@ -21,10 +21,16 @@ Deno.serve(async (req) => {
             });
         }
 
+        console.log(`Found ${testBooks.length} books in Test database`);
+
         // تحضير البيانات للنقل (إزالة الحقول التي لا نحتاجها)
         const booksToMigrate = testBooks.map(book => {
             const bookData = { ...book.data };
-            // التأكد من عدم نقل الحقول الداخلية
+            // إزالة أي حقول قد تسبب مشاكل
+            delete bookData.id;
+            delete bookData.created_date;
+            delete bookData.updated_date;
+            delete bookData.created_by;
             return bookData;
         });
 
@@ -36,15 +42,19 @@ Deno.serve(async (req) => {
         for (let i = 0; i < booksToMigrate.length; i += batchSize) {
             const batch = booksToMigrate.slice(i, i + batchSize);
             
+            console.log(`Processing batch ${Math.floor(i / batchSize) + 1}, ${batch.length} books`);
+            
             try {
-                await base44.asServiceRole.entities.Book.bulkCreate(batch, 'prod');
+                await base44.asServiceRole.entities.Book.bulkCreate(batch);
                 totalMigrated += batch.length;
+                console.log(`Batch ${Math.floor(i / batchSize) + 1} succeeded`);
                 results.push({
                     batch: Math.floor(i / batchSize) + 1,
                     count: batch.length,
                     status: 'success'
                 });
             } catch (error) {
+                console.error(`Batch ${Math.floor(i / batchSize) + 1} failed:`, error.message);
                 results.push({
                     batch: Math.floor(i / batchSize) + 1,
                     count: batch.length,
