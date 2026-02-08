@@ -11,8 +11,22 @@ Deno.serve(async (req) => {
         }
 
         // قراءة جميع الكتب من Test database
-        const sdk = base44.asServiceRole.withEnvironment('dev');
-        const testBooks = await sdk.entities.Book.list('-created_date', 10000);
+        // استخدام fetch API لقراءة من Test
+        const appId = Deno.env.get('BASE44_APP_ID');
+        const token = await base44.auth.getAccessToken();
+        
+        const response = await fetch(`https://api.base44.com/v1/apps/${appId}/entities/Book?limit=10000&sort=-created_date&environment=dev`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Failed to fetch test books: ${response.statusText}`);
+        }
+        
+        const testBooks = await response.json();
         
         if (!testBooks || testBooks.length === 0) {
             return Response.json({ 
