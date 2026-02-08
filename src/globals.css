@@ -1,3 +1,4 @@
+css
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -27,8 +28,35 @@
     --accent: var(--primary);
   }
 
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary: #d4956f;
+      --primary-dark: #b67d5a;
+      --secondary: #2d2a24;
+      --neutral-white: #1a1a1a;
+      --neutral-gray: #666666;
+      --background: #1a1a1a;
+      --foreground: #e5e5e5;
+      --muted: #666666;
+      --accent: #d4956f;
+    }
+  }
+
+  /* Safe Area Support */
   body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
     background: var(--background);
     color: var(--foreground);
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Disable text selection on UI elements */
+  button, a, [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }

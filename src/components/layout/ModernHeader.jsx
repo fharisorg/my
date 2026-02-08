@@ -5,9 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Menu, X, BookOpen, List, Users, Globe, Bell, Building } from 'lucide-react';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 export default function ModernHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: () => base44.auth.me().catch(() => null),
+  });
 
   const navLinks = [
     { name: 'الكتب', path: 'Books', icon: BookOpen },
@@ -19,7 +26,12 @@ export default function ModernHeader() {
   ];
 
   return (
-    <header className="bg-white/95 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <header 
+      className="bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 shadow-sm"
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Main Header */}
         <div className="flex items-center justify-between h-16 sm:h-20">
@@ -60,14 +72,24 @@ export default function ModernHeader() {
               );
             })}
             <NotificationBell />
-            <Link to={createPageUrl('Admin')}>
+            <Link to={createPageUrl('Settings')}>
               <Button
-                size="sm"
-                className="mr-2 bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 shadow-md"
+                variant="ghost"
+                className="gap-2 hover:bg-orange-50 dark:hover:bg-gray-800 hover:text-orange-600 transition-all"
               >
-                لوحة التحكم
+                الإعدادات
               </Button>
             </Link>
+            {user?.role === 'admin' && (
+              <Link to={createPageUrl('Admin')}>
+                <Button
+                  size="sm"
+                  className="mr-2 bg-gradient-to-l from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 shadow-md"
+                >
+                  لوحة التحكم
+                </Button>
+              </Link>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}

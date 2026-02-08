@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useOptimistic } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -89,7 +89,7 @@ export default function BookDetail() {
   }
 
   return (
-    <div className="min-h-screen" style={{background: 'linear-gradient(to bottom right, #e9e5cd, #ffffff)'}} dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-white dark:from-gray-900 dark:to-gray-800" dir="rtl">
       <ModernHeader />
 
       <div className="max-w-5xl mx-auto px-4 py-12">

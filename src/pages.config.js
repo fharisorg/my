@@ -63,6 +63,8 @@ import PublisherDetail from './pages/PublisherDetail';
 import Publishers from './pages/Publishers';
 import ReviewSuggestions from './pages/ReviewSuggestions';
 import SuggestEdit from './pages/SuggestEdit';
+import Settings from './pages/Settings';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -82,9 +84,11 @@ export const PAGES = {
     "Publishers": Publishers,
     "ReviewSuggestions": ReviewSuggestions,
     "SuggestEdit": SuggestEdit,
+    "Settings": Settings,
 }
 
 export const pagesConfig = {
     mainPage: "Home",
     Pages: PAGES,
+    Layout: __Layout,
 };
