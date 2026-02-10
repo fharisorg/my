@@ -64,6 +64,7 @@ import Publishers from './pages/Publishers';
 import ReviewSuggestions from './pages/ReviewSuggestions';
 import Settings from './pages/Settings';
 import SuggestEdit from './pages/SuggestEdit';
+import ManageAuthors from './pages/ManageAuthors';
 import __Layout from './Layout.jsx';
 
 
@@ -85,6 +86,7 @@ export const PAGES = {
     "ReviewSuggestions": ReviewSuggestions,
     "Settings": Settings,
     "SuggestEdit": SuggestEdit,
+    "ManageAuthors": ManageAuthors,
 }
 
 export const pagesConfig = {

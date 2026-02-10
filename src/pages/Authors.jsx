@@ -14,6 +14,11 @@ export default function Authors() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('books'); // books, name, followers
 
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: () => base44.auth.me().catch(() => null),
+  });
+
   const { data: authors = [], isLoading: loadingAuthors } = useQuery({
     queryKey: ['authors'],
     queryFn: () => base44.entities.Author.list(),
@@ -65,9 +70,18 @@ export default function Authors() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">المؤلفون</h1>
-          <p className="text-gray-600">استكشف المؤلفين وإبداعاتهم الأدبية</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">المؤلفون</h1>
+            <p className="text-gray-600">استكشف المؤلفين وإبداعاتهم الأدبية</p>
+          </div>
+          {user?.role === 'admin' && (
+            <Link to={createPageUrl('ManageAuthors')}>
+              <Button className="text-white" style={{background: 'linear-gradient(to left, #75420e, #553b08)'}}>
+                إدارة المؤلفين
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Stats */}
