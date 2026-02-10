@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Headphones } from 'lucide-react';
 import ModernHeader from '@/components/layout/ModernHeader';
+import BookRecommendations from '@/components/books/BookRecommendations';
 
 export default function Home() {
 
@@ -88,6 +89,9 @@ export default function Home() {
             </Card>
           </section>
         )}
+
+        {/* Recommendations Section */}
+        <BookRecommendations />
 
         {/* Categories */}
         <section className="mb-12 sm:mb-16">

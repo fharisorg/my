@@ -14,6 +14,7 @@ import SocialShare from '../components/books/SocialShare';
 import BookSummary from '../components/books/BookSummary';
 import PurchaseLinks from '../components/books/PurchaseLinks';
 import ModernHeader from '../components/layout/ModernHeader';
+import BookRecommendations from '../components/books/BookRecommendations';
 import { toast } from 'sonner';
 
 export default function BookDetail() {
@@ -341,6 +342,12 @@ export default function BookDetail() {
         {/* Discussions Section */}
         <div className="mt-12">
           <BookDiscussions bookId={bookId} />
+        </div>
+
+        {/* Recommendations Section */}
+        <div className="mt-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">كتب قد تعجبك</h2>
+          <BookRecommendations />
         </div>
       </div>
     </div>
