@@ -709,10 +709,16 @@ export default function Admin() {
                   <span className="hidden lg:inline text-xs sm:text-sm">تصفح الكتب</span>
                 </Button>
               </Link>
-              <Link to={createPageUrl('AuthorsPublishers')}>
+              <Link to={createPageUrl('Authors')}>
                 <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 transition-all">
-                  <Settings className="w-4 h-4" />
-                  <span className="hidden xl:inline text-xs sm:text-sm">المؤلفين والناشرين</span>
+                  <Users className="w-4 h-4" />
+                  <span className="hidden lg:inline text-xs sm:text-sm">المؤلفين</span>
+                </Button>
+              </Link>
+              <Link to={createPageUrl('Publishers')}>
+                <Button variant="ghost" size="sm" className="gap-1 sm:gap-2 transition-all">
+                  <Building className="w-4 h-4" />
+                  <span className="hidden lg:inline text-xs sm:text-sm">الناشرين</span>
                 </Button>
               </Link>
             </nav>
