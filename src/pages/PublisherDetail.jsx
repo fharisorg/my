@@ -257,6 +257,130 @@ export default function PublisherDetail() {
                 </p>
               </div>
             )}
+
+            {/* AI Summary */}
+            {publisher.ai_summary && (
+              <div className="mt-8 sm:mt-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <Star className="w-6 h-6 text-purple-600" />
+                  ملخص بالذكاء الاصطناعي
+                </h2>
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed p-6 sm:p-8 rounded-xl border-r-4 border-purple-500" style={{background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)'}}>
+                  {publisher.ai_summary}
+                </p>
+              </div>
+            )}
+
+            {/* Specialization */}
+            {publisher.specialization && publisher.specialization.length > 0 && (
+              <div className="mt-8 sm:mt-10">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-indigo-600" />
+                      التخصصات الرئيسية
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {publisher.specialization.map((spec, idx) => (
+                        <span key={idx} className="px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 text-sm font-medium">
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Contact Information */}
+            {(publisher.email || publisher.phone || publisher.address || publisher.social_media) && (
+              <div className="mt-8 sm:mt-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">معلومات الاتصال</h2>
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {publisher.email && (
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span className="text-lg">📧</span>
+                          </div>
+                          <div>
+                            <p className="text-xs text-gray-500 mb-1">البريد الإلكتروني</p>
+                            <a href={`mailto:${publisher.email}`} className="text-blue-600 hover:underline font-medium">
+                              {publisher.email}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                      {publisher.phone && (
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
+                          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <span className="text-lg">📱</span>
+                          </div>
+                          <div>
+                            <p className="text-xs text-gray-500 mb-1">رقم الهاتف</p>
+                            <a href={`tel:${publisher.phone}`} className="text-green-600 hover:underline font-medium">
+                              {publisher.phone}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                      {publisher.address && (
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 md:col-span-2">
+                          <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                            <MapPin className="w-5 h-5 text-orange-600" />
+                          </div>
+                          <div>
+                            <p className="text-xs text-gray-500 mb-1">العنوان</p>
+                            <p className="text-gray-700 font-medium">{publisher.address}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {publisher.social_media && (
+                      <div className="mt-4 pt-4 border-t">
+                        <p className="text-sm text-gray-600 mb-3 font-medium">حسابات التواصل الاجتماعي</p>
+                        <div className="flex flex-wrap gap-3">
+                          {publisher.social_media.twitter && (
+                            <a 
+                              href={publisher.social_media.twitter} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+                            >
+                              <span className="text-lg">𝕏</span>
+                              <span className="text-sm font-medium">تويتر</span>
+                            </a>
+                          )}
+                          {publisher.social_media.facebook && (
+                            <a 
+                              href={publisher.social_media.facebook} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+                            >
+                              <span className="text-lg">📘</span>
+                              <span className="text-sm font-medium">فيسبوك</span>
+                            </a>
+                          )}
+                          {publisher.social_media.instagram && (
+                            <a 
+                              href={publisher.social_media.instagram} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-50 hover:bg-pink-100 transition-colors"
+                            >
+                              <span className="text-lg">📷</span>
+                              <span className="text-sm font-medium">انستغرام</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </CardContent>
         </Card>
 

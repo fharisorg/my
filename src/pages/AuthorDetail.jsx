@@ -241,6 +241,142 @@ export default function AuthorDetail() {
                 </p>
               </div>
             )}
+
+            {/* AI Summary */}
+            {author.ai_summary && (
+              <div className="mt-8 sm:mt-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <Star className="w-6 h-6 text-purple-600" />
+                  ملخص بالذكاء الاصطناعي
+                </h2>
+                <p className="text-base sm:text-lg text-gray-700 leading-relaxed p-6 sm:p-8 rounded-xl border-r-4 border-purple-500" style={{background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)'}}>
+                  {author.ai_summary}
+                </p>
+              </div>
+            )}
+
+            {/* Education & Awards */}
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {author.education && (
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <BookOpen className="w-5 h-5 text-blue-600" />
+                      المؤهلات العلمية
+                    </h3>
+                    <p className="text-gray-700">{author.education}</p>
+                  </CardContent>
+                </Card>
+              )}
+              {author.awards && author.awards.length > 0 && (
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <Star className="w-5 h-5 text-yellow-500" />
+                      الجوائز والتكريمات
+                    </h3>
+                    <ul className="space-y-2">
+                      {author.awards.map((award, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-gray-700">
+                          <span className="text-yellow-500 mt-1">•</span>
+                          <span>{award}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Contact Information */}
+            {(author.email || author.phone || author.social_media) && (
+              <div className="mt-8 sm:mt-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">معلومات الاتصال</h2>
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {author.email && (
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span className="text-lg">📧</span>
+                          </div>
+                          <div>
+                            <p className="text-xs text-gray-500 mb-1">البريد الإلكتروني</p>
+                            <a href={`mailto:${author.email}`} className="text-blue-600 hover:underline font-medium">
+                              {author.email}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                      {author.phone && (
+                        <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
+                          <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <span className="text-lg">📱</span>
+                          </div>
+                          <div>
+                            <p className="text-xs text-gray-500 mb-1">رقم الهاتف</p>
+                            <a href={`tel:${author.phone}`} className="text-green-600 hover:underline font-medium">
+                              {author.phone}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {author.social_media && (
+                      <div className="mt-4 pt-4 border-t">
+                        <p className="text-sm text-gray-600 mb-3 font-medium">حسابات التواصل الاجتماعي</p>
+                        <div className="flex flex-wrap gap-3">
+                          {author.social_media.website && (
+                            <a 
+                              href={author.social_media.website} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors"
+                            >
+                              <Globe className="w-4 h-4" />
+                              <span className="text-sm font-medium">الموقع</span>
+                            </a>
+                          )}
+                          {author.social_media.twitter && (
+                            <a 
+                              href={author.social_media.twitter} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+                            >
+                              <span className="text-lg">𝕏</span>
+                              <span className="text-sm font-medium">تويتر</span>
+                            </a>
+                          )}
+                          {author.social_media.facebook && (
+                            <a 
+                              href={author.social_media.facebook} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors"
+                            >
+                              <span className="text-lg">📘</span>
+                              <span className="text-sm font-medium">فيسبوك</span>
+                            </a>
+                          )}
+                          {author.social_media.instagram && (
+                            <a 
+                              href={author.social_media.instagram} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-pink-50 hover:bg-pink-100 transition-colors"
+                            >
+                              <span className="text-lg">📷</span>
+                              <span className="text-sm font-medium">انستغرام</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </CardContent>
         </Card>
 
