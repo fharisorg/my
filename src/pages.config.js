@@ -50,21 +50,12 @@
 import Admin from './pages/Admin';
 import AuthorDetail from './pages/AuthorDetail';
 import Authors from './pages/Authors';
-import AuthorsPublishers from './pages/AuthorsPublishers';
 import BookDetail from './pages/BookDetail';
 import Books from './pages/Books';
-import FollowedLists from './pages/FollowedLists';
 import Home from './pages/Home';
-import ListDetail from './pages/ListDetail';
-import MyFollowing from './pages/MyFollowing';
-import MyLists from './pages/MyLists';
-import PublicLists from './pages/PublicLists';
 import PublisherDetail from './pages/PublisherDetail';
 import Publishers from './pages/Publishers';
-import ReviewSuggestions from './pages/ReviewSuggestions';
 import Settings from './pages/Settings';
-import SuggestEdit from './pages/SuggestEdit';
-import ManageAuthors from './pages/ManageAuthors';
 import __Layout from './Layout.jsx';
 
 
@@ -72,21 +63,12 @@ export const PAGES = {
     "Admin": Admin,
     "AuthorDetail": AuthorDetail,
     "Authors": Authors,
-    "AuthorsPublishers": AuthorsPublishers,
     "BookDetail": BookDetail,
     "Books": Books,
-    "FollowedLists": FollowedLists,
     "Home": Home,
-    "ListDetail": ListDetail,
-    "MyFollowing": MyFollowing,
-    "MyLists": MyLists,
-    "PublicLists": PublicLists,
     "PublisherDetail": PublisherDetail,
     "Publishers": Publishers,
-    "ReviewSuggestions": ReviewSuggestions,
     "Settings": Settings,
-    "SuggestEdit": SuggestEdit,
-    "ManageAuthors": ManageAuthors,
 }
 
 export const pagesConfig = {
