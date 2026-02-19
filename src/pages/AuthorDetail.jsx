@@ -51,7 +51,9 @@ export default function AuthorDetail() {
     },
   });
 
+  const [authorAiSummary, setAuthorAiSummary] = useState(null);
   const author = authors.find(a => a.id === authorId);
+  const authorWithSummary = author ? { ...author, ai_summary: authorAiSummary ?? author.ai_summary } : author;
   const authorBooks = books.filter(b => b.author_id === authorId);
   const isFollowing = follows.find(f => f.follower_email === user?.email);
   

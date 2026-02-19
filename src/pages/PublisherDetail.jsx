@@ -51,7 +51,9 @@ export default function PublisherDetail() {
     },
   });
 
+  const [publisherAiSummary, setPublisherAiSummary] = useState(null);
   const publisher = publishers.find(p => p.id === publisherId);
+  const publisherWithSummary = publisher ? { ...publisher, ai_summary: publisherAiSummary ?? publisher.ai_summary } : publisher;
   const publisherBooks = books.filter(b => b.publisher_id === publisherId);
   const isFollowing = follows.find(f => f.follower_email === user?.email);
 
