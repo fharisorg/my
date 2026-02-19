@@ -56,6 +56,7 @@ import Home from './pages/Home';
 import PublisherDetail from './pages/PublisherDetail';
 import Publishers from './pages/Publishers';
 import Settings from './pages/Settings';
+import UserManagement from './pages/UserManagement';
 import __Layout from './Layout.jsx';
 
 
@@ -69,6 +70,7 @@ export const PAGES = {
     "PublisherDetail": PublisherDetail,
     "Publishers": Publishers,
     "Settings": Settings,
+    "UserManagement": UserManagement,
 }
 
 export const pagesConfig = {
