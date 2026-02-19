@@ -158,12 +158,12 @@ export default function BookDetail() {
                       </div>
                     </div>
                   )}
-                  {book.publication_year && (
+                  {(book.publication_year || book.published_year) && (
                     <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
                       <Calendar className="w-5 h-5 text-blue-600 mt-0.5" />
                       <div>
                         <p className="text-xs text-gray-500 mb-0.5">سنة النشر</p>
-                        <p className="text-sm font-medium text-gray-900">{book.publication_year}</p>
+                        <p className="text-sm font-medium text-gray-900">{book.publication_year || book.published_year}</p>
                       </div>
                     </div>
                   )}
@@ -172,16 +172,16 @@ export default function BookDetail() {
                       <BookOpen className="w-5 h-5 text-green-600 mt-0.5" />
                       <div>
                         <p className="text-xs text-gray-500 mb-0.5">عدد الصفحات</p>
-                        <p className="text-sm font-medium text-gray-900">{book.pages}</p>
+                        <p className="text-sm font-medium text-gray-900">{book.pages} صفحة</p>
                       </div>
                     </div>
                   )}
-                  {book.reviews_count > 0 && (
+                  {book.language && (
                     <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-lg">
                       <FileText className="w-5 h-5 text-purple-600 mt-0.5" />
                       <div>
-                        <p className="text-xs text-gray-500 mb-0.5">المراجعات</p>
-                        <p className="text-sm font-medium text-gray-900">{book.reviews_count}</p>
+                        <p className="text-xs text-gray-500 mb-0.5">اللغة</p>
+                        <p className="text-sm font-medium text-gray-900">{book.language}</p>
                       </div>
                     </div>
                   )}
@@ -345,9 +345,13 @@ export default function BookDetail() {
           <BookDiscussions bookId={bookId} />
         </div>
 
-        {/* Recommendations Section */}
+        {/* Similar Books Section */}
         <div className="mt-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">كتب قد تعجبك</h2>
+          <SimilarBooks book={book} />
+        </div>
+
+        {/* Personalized Recommendations */}
+        <div className="mt-12">
           <BookRecommendations />
         </div>
       </div>
