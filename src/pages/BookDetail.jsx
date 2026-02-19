@@ -15,6 +15,7 @@ import BookSummary from '../components/books/BookSummary';
 import PurchaseLinks from '../components/books/PurchaseLinks';
 import ModernHeader from '../components/layout/ModernHeader';
 import BookRecommendations from '../components/books/BookRecommendations';
+import SimilarBooks from '../components/books/SimilarBooks';
 import { toast } from 'sonner';
 
 export default function BookDetail() {
