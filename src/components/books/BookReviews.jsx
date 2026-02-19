@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Star, ThumbsUp } from 'lucide-react';
+import { Star, MessageSquarePlus } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function BookReviews({ bookId }) {
