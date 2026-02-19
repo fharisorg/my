@@ -1052,6 +1052,13 @@ export default function Admin() {
                   <span className="sm:hidden">الاقتراحات</span>
                 </Button>
               </Link>
+              <Link to={createPageUrl('UserManagement')}>
+                <Button variant="outline" size="sm">
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5 ml-1 sm:ml-2" />
+                  <span className="hidden sm:inline">إدارة المستخدمين</span>
+                  <span className="sm:hidden">المستخدمون</span>
+                </Button>
+              </Link>
             </div>
             
             {(exporting || importing || processingTask) && processingStatus.message && (
