@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Home, BookOpen, Users, List } from 'lucide-react';
+import { Home, BookOpen, Users, UserCircle } from 'lucide-react';
 
 export default function BottomNavBar() {
   const location = useLocation();
@@ -14,7 +14,7 @@ export default function BottomNavBar() {
     { name: 'الرئيسية', path: 'Home', icon: Home },
     { name: 'الكتب', path: 'Books', icon: BookOpen },
     { name: 'المؤلفون', path: 'Authors', icon: Users },
-    { name: 'قوائمي', path: 'MyLists', icon: List },
+    { name: 'حسابي', path: 'MyProfile', icon: UserCircle },
   ];
 
   return (
