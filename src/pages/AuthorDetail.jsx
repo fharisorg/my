@@ -245,18 +245,12 @@ export default function AuthorDetail() {
               </div>
             )}
 
-            {/* AI Summary */}
-            {author.ai_summary && (
-              <div className="mt-8 sm:mt-10">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <Star className="w-6 h-6 text-purple-600" />
-                  ملخص بالذكاء الاصطناعي
-                </h2>
-                <p className="text-base sm:text-lg text-gray-700 leading-relaxed p-6 sm:p-8 rounded-xl border-r-4 border-purple-500" style={{background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)'}}>
-                  {author.ai_summary}
-                </p>
-              </div>
-            )}
+            <AISummarySection
+              entity={authorWithSummary}
+              entityType="author"
+              isAdmin={user?.role === 'admin'}
+              onSummaryGenerated={(s) => setAuthorAiSummary(s)}
+            />
 
             {/* Education & Awards */}
             <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">

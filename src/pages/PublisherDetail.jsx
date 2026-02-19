@@ -261,18 +261,12 @@ export default function PublisherDetail() {
               </div>
             )}
 
-            {/* AI Summary */}
-            {publisher.ai_summary && (
-              <div className="mt-8 sm:mt-10">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <Star className="w-6 h-6 text-purple-600" />
-                  ملخص بالذكاء الاصطناعي
-                </h2>
-                <p className="text-base sm:text-lg text-gray-700 leading-relaxed p-6 sm:p-8 rounded-xl border-r-4 border-purple-500" style={{background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)'}}>
-                  {publisher.ai_summary}
-                </p>
-              </div>
-            )}
+            <AISummarySection
+              entity={publisherWithSummary}
+              entityType="publisher"
+              isAdmin={user?.role === 'admin'}
+              onSummaryGenerated={(s) => setPublisherAiSummary(s)}
+            />
 
             {/* Specialization */}
             {publisher.specialization && publisher.specialization.length > 0 && (
