@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { MapPin, Calendar, BookOpen, Globe, UserPlus, UserCheck, Edit, Users, Building2, TrendingUp, Tag, Headphones, Star } from 'lucide-react';
 import ModernHeader from '../components/layout/ModernHeader';
+import AISummarySection from '../components/ai/AISummarySection';
 
 export default function PublisherDetail() {
   const urlParams = new URLSearchParams(window.location.search);

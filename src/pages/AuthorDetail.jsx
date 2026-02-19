@@ -6,8 +6,9 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Calendar, BookOpen, Edit, UserPlus, UserCheck, Users, TrendingUp, Headphones, Star } from 'lucide-react';
+import { MapPin, Calendar, BookOpen, Edit, UserPlus, UserCheck, Users, TrendingUp, Headphones, Star, Globe } from 'lucide-react';
 import ModernHeader from '../components/layout/ModernHeader';
+import AISummarySection from '../components/ai/AISummarySection';
 
 export default function AuthorDetail() {
   const urlParams = new URLSearchParams(window.location.search);
