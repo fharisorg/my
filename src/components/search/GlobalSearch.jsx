@@ -42,22 +42,73 @@ export default function GlobalSearch() {
   const searchResults = React.useMemo(() => {
     if (!searchQuery.trim()) return { books: [], authors: [], publishers: [] };
 
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
 
-    const filteredBooks = books.filter(book =>
-      book.title.toLowerCase().includes(query) ||
-      (book.author_name && book.author_name.toLowerCase().includes(query)) ||
-      (book.publisher_name && book.publisher_name.toLowerCase().includes(query)) ||
-      (book.category && book.category.toLowerCase().includes(query))
-    ).slice(0, 5);
+    const scoreText = (text, term, weight = 1) => {
+      if (!text) return 0;
+      const t = text.toLowerCase();
+      if (t === term) return weight * 10;
+      if (t.startsWith(term)) return weight * 6;
+      if (t.includes(term)) return weight * 3;
+      return 0;
+    };
 
-    const filteredAuthors = authors.filter(author =>
-      author.name.toLowerCase().includes(query)
-    ).slice(0, 3);
+    const scoreBook = (book) => {
+      let score = 0;
+      for (const term of terms) {
+        score += scoreText(book.title, term, 5);
+        score += scoreText(book.author || book.author_name, term, 4);
+        score += scoreText(book.author_name, term, 4);
+        score += scoreText(book.publisher || book.publisher_name, term, 2);
+        score += scoreText(book.category, term, 3);
+        score += scoreText(book.summary, term, 2);
+        score += scoreText(book.description, term, 1);
+        score += scoreText(book.isbn, term, 4);
+        if (book.genres?.some(g => scoreText(g, term, 3) > 0)) score += 3;
+        if (book.tags?.some(t => scoreText(t, term, 2) > 0)) score += 2;
+      }
+      if (book.average_rating > 0) score += book.average_rating * 0.3;
+      return score;
+    };
 
-    const filteredPublishers = publishers.filter(publisher =>
-      publisher.name.toLowerCase().includes(query)
-    ).slice(0, 3);
+    const filteredBooks = books
+      .map(b => ({ ...b, _score: scoreBook(b) }))
+      .filter(b => b._score > 0)
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 6);
+
+    const scoreAuthor = (a) => {
+      let score = 0;
+      for (const term of terms) {
+        score += scoreText(a.name, term, 5);
+        score += scoreText(a.nationality, term, 2);
+        score += scoreText(a.bio, term, 1);
+      }
+      return score;
+    };
+
+    const filteredAuthors = authors
+      .map(a => ({ ...a, _score: scoreAuthor(a) }))
+      .filter(a => a._score > 0)
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 3);
+
+    const scorePublisher = (p) => {
+      let score = 0;
+      for (const term of terms) {
+        score += scoreText(p.name, term, 5);
+        score += scoreText(p.country, term, 2);
+        score += scoreText(p.description, term, 1);
+      }
+      return score;
+    };
+
+    const filteredPublishers = publishers
+      .map(p => ({ ...p, _score: scorePublisher(p) }))
+      .filter(p => p._score > 0)
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 3);
 
     return { books: filteredBooks, authors: filteredAuthors, publishers: filteredPublishers };
   }, [searchQuery, books, authors, publishers]);

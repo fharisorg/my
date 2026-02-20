@@ -49,55 +49,101 @@ export default function Books() {
     });
   };
 
-  const filteredBooks = books.filter(book => {
-    // Search filters
-    const matchesTitle = !searchFilters.title || 
-      book.title.toLowerCase().includes(searchFilters.title.toLowerCase());
-    
-    const matchesAuthor = !searchFilters.author || 
-      (book.author_name && book.author_name.toLowerCase().includes(searchFilters.author.toLowerCase()));
-    
-    const matchesISBN = !searchFilters.isbn || 
-      (book.isbn && book.isbn.toLowerCase().includes(searchFilters.isbn.toLowerCase()));
-    
-    const matchesPublisher = !searchFilters.publisher || 
-      (book.publisher_name && book.publisher_name.toLowerCase().includes(searchFilters.publisher.toLowerCase()));
-    
-    const matchesTags = !searchFilters.tags || 
-      (book.tags && book.tags.some(tag => tag.toLowerCase().includes(searchFilters.tags.toLowerCase())));
-    
-    // Category filter
-    const matchesCategory = searchFilters.category === 'all' || book.category === searchFilters.category;
-    
-    // Year filter
-    let matchesYear = true;
-    if (searchFilters.year !== 'all' && book.publication_year) {
-      if (searchFilters.year === 'recent') {
-        matchesYear = book.publication_year >= currentYear - 5;
-      } else if (searchFilters.year === '2020s') {
-        matchesYear = book.publication_year >= 2020 && book.publication_year < 2030;
-      } else if (searchFilters.year === '2010s') {
-        matchesYear = book.publication_year >= 2010 && book.publication_year < 2020;
-      } else if (searchFilters.year === '2000s') {
-        matchesYear = book.publication_year >= 2000 && book.publication_year < 2010;
-      } else if (searchFilters.year === 'classic') {
-        matchesYear = book.publication_year < 2000;
+  const filteredBooks = React.useMemo(() => {
+    const scoreText = (text, term) => {
+      if (!text) return 0;
+      const t = text.toLowerCase();
+      const q = term.toLowerCase();
+      if (t === q) return 10;
+      if (t.startsWith(q)) return 6;
+      if (t.includes(q)) return 3;
+      return 0;
+    };
+
+    const computeScore = (book) => {
+      let score = 0;
+      const terms = [
+        searchFilters.title,
+        searchFilters.author,
+        searchFilters.tags,
+      ].filter(Boolean).flatMap(s => s.trim().split(/\s+/));
+
+      for (const term of terms) {
+        if (searchFilters.title) {
+          score += scoreText(book.title, term) * 5;
+        }
+        if (searchFilters.author) {
+          score += scoreText(book.author || book.author_name, term) * 4;
+          score += scoreText(book.author_name, term) * 4;
+        }
+        if (searchFilters.tags) {
+          score += scoreText(book.summary, term) * 2;
+          score += scoreText(book.description, term) * 1;
+          score += scoreText(book.detailed_summary, term) * 1;
+          if (book.tags?.some(t => scoreText(t, term) > 0)) score += 3;
+          if (book.genres?.some(g => scoreText(g, term) > 0)) score += 2;
+        }
       }
-    }
-    
-    // Rating filter
-    const matchesRating = searchFilters.minRating === 'all' || 
-      (book.rating && book.rating >= parseFloat(searchFilters.minRating));
-    
-    // Audio filter
-    const matchesAudio = !searchFilters.audioOnly || book.audio_available;
-    
-    // Featured filter
-    const matchesFeatured = !searchFilters.featuredOnly || book.is_featured;
-    
-    return matchesTitle && matchesAuthor && matchesISBN && matchesPublisher && matchesTags && 
-           matchesCategory && matchesYear && matchesRating && matchesAudio && matchesFeatured;
-  });
+
+      if (searchFilters.isbn) score += scoreText(book.isbn, searchFilters.isbn) * 6;
+      if (searchFilters.publisher) {
+        score += scoreText(book.publisher || book.publisher_name, searchFilters.publisher) * 4;
+      }
+
+      if (score > 0 && book.average_rating > 0) score += book.average_rating * 0.4;
+
+      return score;
+    };
+
+    const hasTextFilter = searchFilters.title || searchFilters.author || searchFilters.isbn ||
+      searchFilters.publisher || searchFilters.tags;
+
+    return books
+      .map(book => {
+        const matchesTitle = !searchFilters.title ||
+          book.title?.toLowerCase().includes(searchFilters.title.toLowerCase());
+        const matchesAuthor = !searchFilters.author ||
+          [book.author, book.author_name].some(v => v?.toLowerCase().includes(searchFilters.author.toLowerCase()));
+        const matchesISBN = !searchFilters.isbn ||
+          book.isbn?.toLowerCase().includes(searchFilters.isbn.toLowerCase());
+        const matchesPublisher = !searchFilters.publisher ||
+          [book.publisher, book.publisher_name].some(v => v?.toLowerCase().includes(searchFilters.publisher.toLowerCase()));
+        const matchesTags = !searchFilters.tags || (() => {
+          const q = searchFilters.tags.toLowerCase();
+          return (
+            book.tags?.some(t => t.toLowerCase().includes(q)) ||
+            book.genres?.some(g => g.toLowerCase().includes(q)) ||
+            book.summary?.toLowerCase().includes(q) ||
+            book.description?.toLowerCase().includes(q) ||
+            book.detailed_summary?.toLowerCase().includes(q)
+          );
+        })();
+
+        const matchesCategory = searchFilters.category === 'all' || book.category === searchFilters.category;
+
+        let matchesYear = true;
+        const pubYear = book.published_year || book.publication_year;
+        if (searchFilters.year !== 'all' && pubYear) {
+          if (searchFilters.year === 'recent') matchesYear = pubYear >= currentYear - 5;
+          else if (searchFilters.year === '2020s') matchesYear = pubYear >= 2020 && pubYear < 2030;
+          else if (searchFilters.year === '2010s') matchesYear = pubYear >= 2010 && pubYear < 2020;
+          else if (searchFilters.year === '2000s') matchesYear = pubYear >= 2000 && pubYear < 2010;
+          else if (searchFilters.year === 'classic') matchesYear = pubYear < 2000;
+        }
+
+        const matchesRating = searchFilters.minRating === 'all' ||
+          ((book.average_rating || book.rating || 0) >= parseFloat(searchFilters.minRating));
+        const matchesAudio = !searchFilters.audioOnly || book.audio_available;
+        const matchesFeatured = !searchFilters.featuredOnly || book.is_featured;
+
+        const passes = matchesTitle && matchesAuthor && matchesISBN && matchesPublisher &&
+          matchesTags && matchesCategory && matchesYear && matchesRating && matchesAudio && matchesFeatured;
+
+        return { ...book, _score: passes ? (hasTextFilter ? computeScore(book) : 1) : -1 };
+      })
+      .filter(b => b._score >= 0)
+      .sort((a, b) => b._score - a._score);
+  }, [books, searchFilters, currentYear]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" dir="rtl">
