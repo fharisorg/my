@@ -53,11 +53,11 @@ import Authors from './pages/Authors';
 import BookDetail from './pages/BookDetail';
 import Books from './pages/Books';
 import Home from './pages/Home';
+import MyProfile from './pages/MyProfile';
 import PublisherDetail from './pages/PublisherDetail';
 import Publishers from './pages/Publishers';
 import Settings from './pages/Settings';
 import UserManagement from './pages/UserManagement';
-import MyProfile from './pages/MyProfile';
 import __Layout from './Layout.jsx';
 
 
@@ -68,11 +68,11 @@ export const PAGES = {
     "BookDetail": BookDetail,
     "Books": Books,
     "Home": Home,
+    "MyProfile": MyProfile,
     "PublisherDetail": PublisherDetail,
     "Publishers": Publishers,
     "Settings": Settings,
     "UserManagement": UserManagement,
-    "MyProfile": MyProfile,
 }
 
 export const pagesConfig = {
