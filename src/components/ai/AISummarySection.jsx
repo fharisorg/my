@@ -107,15 +107,27 @@ export default function AISummarySection({ entity, entityType, onSummaryGenerate
       </div>
 
       {hasSummary ? (
-        <Card className="border-purple-200 shadow-sm">
+        <Card className="border-purple-200 shadow-sm overflow-hidden">
           <CardContent className="p-0">
-            <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-3 rounded-t-xl flex items-center gap-2">
+            <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-3 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-white" />
               <span className="text-white text-sm font-medium">تحليل بالذكاء الاصطناعي</span>
             </div>
-            <p className="text-gray-700 leading-loose p-6 text-base sm:text-lg" style={{ background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)' }}>
-              {entity.ai_summary}
-            </p>
+            <div className="p-6" style={{ background: 'linear-gradient(to bottom right, #faf5ff, #f3e8ff)' }}>
+              {entity.ai_summary.split('\n').filter(p => p.trim()).map((para, i) => {
+                const isBold = para.startsWith('**') && para.includes('**');
+                if (isBold) {
+                  const label = para.replace(/\*\*/g, '').replace(':', '').trim();
+                  return (
+                    <h4 key={i} className="font-bold text-purple-800 mt-4 mb-1 first:mt-0 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-purple-500 inline-block" />
+                      {label}
+                    </h4>
+                  );
+                }
+                return <p key={i} className="text-gray-700 leading-loose text-base mb-2">{para}</p>;
+              })}
+            </div>
           </CardContent>
         </Card>
       ) : !isAdmin ? null : (
