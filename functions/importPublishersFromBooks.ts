@@ -9,49 +9,48 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
     }
 
-    // جلب جميع الكتب
     const books = await base44.asServiceRole.entities.Book.list();
-    
-    // جلب الناشرين الحاليين
     const existingPublishers = await base44.asServiceRole.entities.Publisher.list();
-    const existingPublisherNames = new Set(existingPublishers.map(p => p.name.toLowerCase()));
-    
-    // استخراج أسماء الناشرين من الكتب
-    const publisherNames = new Set();
-    for (const book of books) {
-      if (book.publisher_name && !existingPublisherNames.has(book.publisher_name.toLowerCase())) {
-        publisherNames.add(book.publisher_name);
-      }
-    }
-    
-    // إنشاء الناشرين الجدد
-    const createdPublishers = [];
-    for (const publisherName of publisherNames) {
-      const publisher = await base44.asServiceRole.entities.Publisher.create({
-        name: publisherName
-      });
-      createdPublishers.push(publisher);
+    const existingPublisherNames = new Set(existingPublishers.map(p => p.name.toLowerCase().trim()));
+
+    // Build a map of existing publishers by name for linking
+    const existingPublisherMap = {};
+    for (const p of existingPublishers) {
+      existingPublisherMap[p.name.toLowerCase().trim()] = p;
     }
 
-    // ربط الكتب بالناشرين الجدد
+    // Collect unique publisher names from books (using 'publisher' field)
+    const newPublisherNames = new Set();
+    for (const book of books) {
+      const name = (book.publisher || '').trim();
+      if (name && !existingPublisherNames.has(name.toLowerCase())) {
+        newPublisherNames.add(name);
+      }
+    }
+
+    // Create new publishers
+    const createdPublishers = [];
+    for (const publisherName of newPublisherNames) {
+      const publisher = await base44.asServiceRole.entities.Publisher.create({ name: publisherName });
+      createdPublishers.push(publisher);
+      existingPublisherMap[publisherName.toLowerCase()] = publisher;
+    }
+
+    // Link all books (new and existing) that don't have publisher_id yet
     let linkedCount = 0;
-    for (const publisher of createdPublishers) {
-      const matchingBooks = books.filter(book => 
-        book.publisher_name === publisher.name && !book.publisher_id
-      );
-      
-      for (const book of matchingBooks) {
-        await base44.asServiceRole.entities.Book.update(book.id, {
-          publisher_id: publisher.id,
-          publisher_name: publisher.name
-        });
+    for (const book of books) {
+      if (book.publisher_id) continue;
+      const name = (book.publisher || '').trim().toLowerCase();
+      const matchedPublisher = existingPublisherMap[name];
+      if (matchedPublisher) {
+        await base44.asServiceRole.entities.Book.update(book.id, { publisher_id: matchedPublisher.id });
         linkedCount++;
       }
     }
 
     return Response.json({
       success: true,
-      message: `تم استيراد ${createdPublishers.length} ناشر جديد وربط ${linkedCount} كتاب`,
+      message: `تم إنشاء ${createdPublishers.length} ناشر جديد وربط ${linkedCount} كتاب بناشريهم`,
       created_count: createdPublishers.length,
       linked_count: linkedCount,
       publishers: createdPublishers.map(p => p.name)
